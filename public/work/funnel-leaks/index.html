@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where the funnel leaks — analytics case study | Izuchukwu Christian Ahamefuna</title><meta name="description" content="Traffic went up 5x. Activation stayed at zero. A revenue-leak analysis of a real online learning business: email to session to tool try to enrolment to certificate, each leak quantified and priced.">
+<link rel="canonical" href="https://izuchukwu.ca/work/funnel-leaks/">
+<meta property="og:type" content="website"><meta property="og:title" content="Where the funnel leaks — analytics case study"><meta property="og:description" content="Traffic went up 5x. Activation stayed at zero. Real funnel data, priced leaks, ranked fixes — verify it yourself in two minutes."><meta property="og:url" content="https://izuchukwu.ca/work/funnel-leaks/"><meta property="og:image" content="https://izuchukwu.ca/img/funnel-leaks/acquisition-funnel.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,650;1,9..144,550&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<style>
+.fl{background:#0A1F44;color:#FBFAF6;border-radius:18px;padding:28px 22px;margin:28px 0}
+.fl h2,.fl h3{color:#FBFAF6}.fl p{color:#C9D6F2}.fl .orange{color:#FF7A00}
+.fl table{width:100%;border-collapse:collapse;font-size:15px;margin:14px 0}
+.fl th,.fl td{text-align:left;padding:9px 8px;border-bottom:1px solid #16305E;color:#C9D6F2;vertical-align:top}
+.fl th{color:#FBFAF6}.fl td b{color:#FBFAF6}
+.fl img{width:100%;max-width:560px;display:block;margin:18px auto;border-radius:14px}
+.fl a{color:#6E93FF}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:18px 0}
+.kpi{background:#0E2A5C;border-radius:12px;padding:14px}.kpi b{font-size:28px;display:block;color:#FBFAF6}.kpi span{color:#A8BCE0;font-size:13px}
+@media(max-width:640px){.fl table{font-size:13px}.fl{padding:20px 14px}}
+</style></head><body><header><div class="wrap nav"><a class="brand" href="/"><span class="mark">IA</span> Izuchukwu Christian Ahamefuna</a>
+<nav><a href="/#work">Work</a><a href="/design/">UI/UX Design</a><a href="/skills/">Skills &amp; Tools</a><a href="/verify/">Verify</a><a href="/#services">Services</a><a href="/#process">Process</a><a href="/#about">About</a><a href="/#contact">Contact</a><button class="toggle" id="themeToggle" aria-label="Toggle colour theme">Theme</button></nav></div></header>
+<main><section style="padding-top:56px"><div class="wrap">
+<p class="crumbs"><a href="/">Home</a> · <a href="/#work">Work</a> · Analytics case study</p>
+<p class="eyebrow">Data analytics · Business analytics · Real business data</p>
+<h1 style="font-size:clamp(32px,5vw,52px);margin:14px 0 16px;max-width:22ch">Where the funnel leaks</h1>
+<p class="lede"><b>Traffic went up 5x. Activation stayed at zero.</b> One email broadcast lifted sessions from 33 to 167 in a day; 24 page views from 18 visitors reached the free AI Resume Builder page; guest tries and new sign-ups were both zero. Inside the product the same leak repeats: 43% of Excel students never started lesson one. This is the analysis, the priced leaks, and the ranked fixes — on real aggregate data you can verify.</p>
+
+<div class="fl">
+<div class="kpis">
+<div class="kpi"><b>996 → 953</b><span>emails sent → delivered</span></div>
+<div class="kpi"><b>33 → 167</b><span>sessions in one day (5x)</span></div>
+<div class="kpi"><b>24 → 0</b><span>tool page views → guest tries</span></div>
+<div class="kpi"><b>43%</b><span>of Excel students never started</span></div>
+</div>
+<img src="/img/funnel-leaks/acquisition-funnel.png" alt="Acquisition funnel: 996 emails sent, 953 delivered, 167 sessions, 24 tool views, 0 tries and 0 sign-ups">
+<p>Plain reading: the business does not have a traffic problem first. It has an activation problem at both ends of the funnel. Honest limit: UTM source was empty on all 167 sessions, so sessions are site totals, not email-attributed. I do not claim the email caused the rise cleanly — fixing attribution is recommendation one.</p>
+</div>
+
+<h2 class="serif" style="font-size:clamp(26px,3.6vw,36px);margin:52px 0 14px">The learning funnel leaks worse</h2>
+<p class="lede">Enrolment is not activation. Progress here means lessons completed, never migration flags.</p>
+<div class="fl">
+<img src="/img/funnel-leaks/learning-funnel.png" alt="Learning funnel: Excel 316 enrolled, 179 started, 29 completed; Power BI 82% never started; MySQL 87% never started">
+<img src="/img/funnel-leaks/segments.png" alt="Student segments: 136 never started, 149 started not completed, 35 completers, 289 paused">
+<table><tr><th>Segment</th><th>Students</th><th>Share</th><th>Reading</th></tr>
+<tr><td><b>Never started any lesson</b></td><td>136</td><td>42.5%</td><td>The biggest, cheapest win: already enrolled</td></tr>
+<tr><td><b>Started, not completed</b></td><td>149</td><td>46.6%</td><td>Of 184 enrolled starters, 162 dormant 180+ days</td></tr>
+<tr><td><b>Completed a course</b></td><td>35</td><td>10.9%</td><td>66 certificates issued to these 35</td></tr>
+<tr><td><b>Paused behind pay-once notice</b></td><td>289</td><td>702 enrolments</td><td>Overlaps segments above; trust before selling</td></tr></table>
+<p>Segments reconcile: 136 + 149 + 35 = 320 enrolled students, from 1,039 accounts.</p>
+</div>
+
+<h2 class="serif" style="font-size:clamp(26px,3.6vw,36px);margin:52px 0 14px">Channels: what produced what</h2>
+<div class="fl">
+<table><tr><th>Channel</th><th>Activity</th><th>Result</th><th>Caveat</th></tr>
+<tr><td><b>Email broadcast</b></td><td>996 sent, 953 delivered</td><td>Sessions 33 → 167 same day; 0 guest tries, 0 sign-ups</td><td>Opens/clicks carry scanner-bot noise; no UTM, so not cleanly attributed</td></tr>
+<tr><td><b>Social (6 platforms)</b></td><td>Twice-daily posts, Dec 20–22</td><td>0 ASK questions, 0 SKILL opt-ins every slot</td><td>Reach without a working next step</td></tr>
+<tr><td><b>Organic / direct</b></td><td>30–33 sessions/day on Dec 20–21</td><td>Tool views 13 (Dec 20) and 2 (Dec 21)</td><td>Referrer mostly empty; attribution gap</td></tr>
+<tr><td><b>Paid ads</b></td><td>Not run</td><td>—</td><td>Pixel never fired; ads wait until activation + attribution proven</td></tr></table>
+</div>
+
+<h2 class="serif" style="font-size:clamp(26px,3.6vw,36px);margin:52px 0 14px">What each leak is worth</h2>
+<p class="lede">Scenarios with assumptions labelled — not forecasts. Live flagship price US$13.99; a US$49 career bundle is proposed, not yet approved.</p>
+<div class="fl">
+<table><tr><th>Leak</th><th>Scenario</th><th>At US$13.99</th><th>At US$49 bundle</th></tr>
+<tr><td><b>136 never-starters</b></td><td>Reactivate 5% (≈7 students)</td><td>≈ US$95</td><td>≈ US$333</td></tr>
+<tr><td><b>137 Excel never-starters</b></td><td>Reactivate 5% / 10%</td><td>≈ US$96 / US$192</td><td>≈ US$336 / US$671</td></tr>
+<tr><td><b>24 tool views (18 visitors), 0 guest tries</b></td><td>Convert 10% to a try, then measure</td><td colspan="2">Value unknown until activation exists — that is the point</td></tr>
+<tr><td><b>289 paused students</b></td><td>Trust sequence before any offer</td><td colspan="2">Largest base; priced only after trust gate, never blasted</td></tr></table>
+<p>Pre-revenue stage, stated plainly: US$0 real sales to date. This is the diagnosis built to catch the first sale, not a growth claim.</p>
+</div>
+
+<h2 class="serif" style="font-size:clamp(26px,3.6vw,36px);margin:52px 0 14px">Ranked recommendations</h2>
+<div class="fl">
+<table><tr><th>#</th><th>Fix</th><th>Why first / measured by</th></tr>
+<tr><td><b>1</b></td><td>UTMs on every send + pixel events (tool try, sign-up, purchase)</td><td>Without attribution every later decision is a guess</td></tr>
+<tr><td><b>2</b></td><td>One clear first step on the tool page; no upfront gate copy</td><td>24 views → 0 guest tries is the sharpest leak</td></tr>
+<tr><td><b>3</b></td><td>Lesson-one reactivation for 136 never-starters</td><td>Already enrolled; measured by lesson starts, not opens</td></tr>
+<tr><td><b>4</b></td><td>Trust-first sequence for 289 paused students</td><td>Help and proof before any sales message</td></tr>
+<tr><td><b>5</b></td><td>Paid ads only after 1–2 proven, cost-per-sale kill rules</td><td>Ads multiply a working funnel; they cannot fix a leaking one</td></tr></table>
+</div>
+
+<h2 class="serif" style="font-size:clamp(26px,3.6vw,36px);margin:52px 0 14px">Verify it yourself — two minutes</h2>
+<p class="lede">Minute one: this page. Minute two: click through to the live product and the data appendix.</p>
+<div class="fl">
+<p><a href="https://skillzversity.com/tools/resume-builder/" rel="noopener" target="_blank">Try the live AI Resume Builder as a guest</a> · <a href="https://skillzversity.com/career-tools/" rel="noopener" target="_blank">Career Tools</a> · <a href="/verify/">How to verify my work</a></p>
+<p>Reproducibility appendix: <a href="/work/funnel-leaks/aggregate-data.csv">aggregate data (CSV)</a> · <a href="/work/funnel-leaks/sql-appendix.sql">SQL queries used</a>. Aggregate counts only — no student-level data. Every number verified at source 22–23 Dec 2026; sessions are UTC-day totals from first-party analytics.</p>
+<p>Method in one line: email delivery records + first-party session/event analytics + SQL against the learning-platform database, segments reconciled to headline counts, estimates labelled, gaps stated. Tools: Google Analytics, Google Ads and Meta Ads (4+ years), SQL querying and funnel modelling as shown in the appendix.</p>
+</div>
+
+<nav style="display:flex;justify-content:space-between;gap:16px;margin-top:56px;border-top:1px solid var(--line);padding-top:24px;flex-wrap:wrap">
+<a href="/work/skillzversity/">← Skillzversity platform</a><a href="/verify/">How to verify this work →</a></nav>
+</div></section></main><footer><div class="wrap"><span>© 2026 Izuchukwu Christian Ahamefuna · Toronto, Canada</span>
+<nav><a href="https://www.facebook.com/IzuchukwuChristianAhamefuna" rel="noopener">Facebook</a><a href="/verify/">How to verify this work</a><a href="https://skillzversity.com" rel="noopener">Skillzversity</a><a href="mailto:christian@skillzversity.com">Email</a></nav></div></footer>
+<script src="/site.js"></script></body></html>

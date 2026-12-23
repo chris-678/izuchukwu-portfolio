@@ -1,0 +1,1470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Voter Assistant — Don't trust us. Check it yourself.</title>
+<meta name="description" content="Free help for Nigerian voters to verify election information: find your polling unit, check a result sheet, check a claim. Only INEC declares results.">
+<style>
+:root{
+  --green:#0b3d2e; --green-2:#12604a; --green-soft:#e3f0ea;
+  --amber:#e8a33d; --amber-soft:#fdf0dc;
+  --bg:#ffffff; --surface:#f4f7f5; --card:#ffffff;
+  --ink:#14201b; --muted:#4d5f57; --line:#d8e2dc;
+  --ok:#177245; --ok-bg:#e2f3e8; --flag:#b3261e; --flag-bg:#fdecea;
+  --warn:#8a5a00; --warn-bg:#fff3d6;
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --green:#0e4a38; --green-2:#1a7a5c; --green-soft:#14342a;
+    --amber:#f0b45a; --amber-soft:#3a2c14;
+    --bg:#0d1512; --surface:#14201b; --card:#182620;
+    --ink:#eef5f1; --muted:#a9bcb2; --line:#2a3d34;
+    --ok:#5fd598; --ok-bg:#123527; --flag:#ff9d94; --flag-bg:#3d1a17;
+    --warn:#f2c66d; --warn-bg:#38300f;
+  }
+}
+*{box-sizing:border-box}
+html{font-size:16px}
+html.large{font-size:19px}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.55; -webkit-text-size-adjust:100%;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+h1,h2,h3{line-height:1.2; margin:0 0 .5rem; letter-spacing:-.01em}
+p{margin:0 0 .75rem}
+a{color:var(--green-2); font-weight:600}
+button,input,select,textarea{font:inherit; color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amber); outline-offset:2px; border-radius:6px}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky; top:0; z-index:40; background:var(--green); color:#fff;
+  padding:.55rem .9rem; display:flex; align-items:center; gap:.6rem;
+}
+.brand{display:flex; align-items:center; gap:.55rem; font-weight:800; font-size:1.02rem; margin-right:auto; white-space:nowrap; min-width:0}
+@media (max-width:560px){
+  .brand{font-size:.95rem}
+  .brand small{display:none}
+  .lang-toggle button{padding:.45rem .6rem; font-size:.82rem}
+  .topbar{padding:.55rem .6rem; gap:.4rem}
+}
+.brand svg{flex:none}
+.brand small{display:block; font-weight:600; font-size:.68rem; opacity:.85; letter-spacing:.04em; text-transform:uppercase}
+.lang-toggle{display:flex; background:rgba(255,255,255,.16); border-radius:999px; padding:3px}
+.lang-toggle button{
+  border:0; background:transparent; color:#fff; font-weight:700; font-size:.85rem;
+  padding:.45rem .8rem; border-radius:999px; min-height:40px;
+}
+.lang-toggle button[aria-pressed="true"]{background:#fff; color:var(--green)}
+.textsize-btn{
+  border:2px solid rgba(255,255,255,.5); background:transparent; color:#fff;
+  font-weight:800; border-radius:10px; min-width:44px; min-height:44px; padding:.3rem .5rem;
+}
+.textsize-btn[aria-pressed="true"]{background:var(--amber); color:#231600; border-color:var(--amber)}
+
+/* ---------- tab nav ---------- */
+.tabs{
+  background:var(--bg);
+  display:flex; flex-wrap:wrap; gap:.45rem; padding:.6rem .9rem;
+  border-bottom:1px solid var(--line);
+}
+.tabs button{
+  flex:none; border:1.5px solid var(--line); background:var(--surface); color:var(--ink);
+  font-weight:700; font-size:.88rem; padding:.5rem .8rem; border-radius:999px; min-height:44px;
+}
+.tabs button[aria-selected="true"]{background:var(--green); color:#fff; border-color:var(--green)}
+
+main{max-width:880px; margin:0 auto; padding:0 .9rem 2.5rem}
+.view{display:none; padding-top:1.1rem}
+.view.active{display:block}
+
+/* ---------- hero / home ---------- */
+.hero{
+  background:var(--green); color:#fff; border-radius:20px;
+  padding:1.6rem 1.25rem 1.35rem; margin-top:.4rem; position:relative; overflow:hidden;
+}
+.hero::after{
+  content:""; position:absolute; right:-46px; top:-46px; width:170px; height:170px;
+  border-radius:50%; border:26px solid rgba(232,163,61,.35);
+}
+.hero h1{font-size:1.85rem; max-width:16ch; position:relative; z-index:1}
+.hero h1 .accent{color:var(--amber)}
+.hero p{max-width:52ch; opacity:.95; position:relative; z-index:1}
+.hero .election-line{
+  display:inline-block; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.35);
+  padding:.35rem .7rem; border-radius:999px; font-size:.85rem; font-weight:700; position:relative; z-index:1;
+}
+.charter-strip{
+  margin-top:.9rem; background:var(--amber-soft); border:1.5px solid var(--amber);
+  border-radius:var(--radius); padding:.85rem 1rem; font-weight:700; display:flex; gap:.6rem; align-items:flex-start;
+}
+.charter-strip svg{flex:none; margin-top:2px}
+.action-grid{display:grid; grid-template-columns:1fr 1fr; gap:.8rem; margin-top:1rem}
+@media (max-width:430px){.action-grid{grid-template-columns:1fr}}
+.action-card{
+  text-align:left; border:1.5px solid var(--line); background:var(--card);
+  border-radius:18px; padding:1.05rem; min-height:118px; display:flex; flex-direction:column; gap:.3rem;
+}
+.action-card:hover{border-color:var(--green-2)}
+.action-card .icon{
+  width:46px; height:46px; border-radius:13px; background:var(--green-soft);
+  display:grid; place-items:center; margin-bottom:.25rem;
+}
+.action-card strong{font-size:1.08rem}
+.action-card span{color:var(--muted); font-size:.92rem}
+.counters{display:grid; grid-template-columns:repeat(3,1fr); gap:.8rem; margin-top:1rem}
+.counter{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:.85rem .6rem; text-align:center}
+.counter b{display:block; font-size:1.55rem; color:var(--green-2); line-height:1.1}
+.counter span{font-size:.8rem; color:var(--muted); font-weight:600}
+.counter-note{font-size:.8rem; color:var(--muted); margin-top:.45rem; text-align:center}
+.home-note{margin-top:1.1rem; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1rem}
+.home-note h2{font-size:1.05rem}
+
+/* ---------- generic ---------- */
+.section-head h2{font-size:1.45rem}
+.section-head p{color:var(--muted); max-width:60ch}
+.card{background:var(--card); border:1.5px solid var(--line); border-radius:18px; padding:1.05rem; margin-top:1rem}
+label{display:block; font-weight:700; font-size:.92rem; margin:.85rem 0 .3rem}
+label:first-child{margin-top:0}
+.hint{font-size:.85rem; color:var(--muted); font-weight:500}
+input[type="text"],input[type="number"],select,textarea{
+  width:100%; padding:.75rem .8rem; border:1.5px solid var(--line); border-radius:12px;
+  background:var(--bg); min-height:50px;
+}
+textarea{min-height:96px; resize:vertical}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:.8rem}
+@media (max-width:520px){.grid2{grid-template-columns:1fr}}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:.45rem;
+  border:0; border-radius:13px; font-weight:800; padding:.85rem 1.2rem; min-height:52px;
+  background:var(--green); color:#fff; text-decoration:none; font-size:1rem;
+}
+.btn:hover{background:var(--green-2)}
+.btn.amber{background:var(--amber); color:#231600}
+.btn.ghost{background:transparent; color:var(--green-2); border:1.5px solid var(--green-2)}
+.btn.small{min-height:44px; padding:.55rem .9rem; font-size:.9rem}
+.btn-row{display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1rem}
+.pill{
+  display:inline-block; padding:.18rem .6rem; border-radius:999px; font-size:.78rem; font-weight:800;
+  letter-spacing:.02em; vertical-align:middle;
+}
+.pill.ok{background:var(--ok-bg); color:var(--ok)}
+.pill.flag{background:var(--flag-bg); color:var(--flag)}
+.pill.warn{background:var(--warn-bg); color:var(--warn)}
+.pill.neutral{background:var(--green-soft); color:var(--green-2)}
+.sample-tag{background:var(--amber-soft); color:var(--warn); border:1px dashed var(--amber)}
+ul.tight{margin:.4rem 0 .8rem; padding-left:1.2rem}
+ul.tight li{margin-bottom:.35rem}
+ol.tight{margin:.4rem 0 .8rem; padding-left:1.3rem}
+ol.tight li{margin-bottom:.4rem}
+
+/* ---------- chat ---------- */
+.chat-box{border:1.5px solid var(--line); border-radius:18px; overflow:hidden; margin-top:1rem; background:var(--surface)}
+.chat-log{padding:1rem; display:flex; flex-direction:column; gap:.65rem; max-height:480px; overflow-y:auto}
+.msg{max-width:88%; padding:.7rem .9rem; border-radius:16px; font-size:.98rem}
+.msg.bot{background:var(--card); border:1px solid var(--line); border-bottom-left-radius:5px; align-self:flex-start}
+.msg.user{background:var(--green); color:#fff; border-bottom-right-radius:5px; align-self:flex-end}
+.msg p:last-child{margin-bottom:0}
+.msg .btn{margin-top:.55rem}
+.quick-row{display:flex; flex-wrap:wrap; gap:.45rem; padding:0 1rem .8rem}
+.quick-row button{
+  border:1.5px solid var(--green-2); color:var(--green-2); background:var(--card);
+  border-radius:999px; font-weight:700; font-size:.87rem; padding:.5rem .85rem; min-height:44px;
+}
+.chat-form{display:flex; gap:.5rem; padding:.75rem; background:var(--card); border-top:1px solid var(--line)}
+.chat-form input{flex:1}
+.chat-form button{flex:none}
+.proto-note{font-size:.83rem; color:var(--muted); margin-top:.5rem}
+
+/* ---------- sheet checker ---------- */
+.sample-row{display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.8rem}
+.sample-row button{
+  border:1.5px dashed var(--amber); background:var(--amber-soft); color:var(--ink);
+  border-radius:999px; font-weight:700; font-size:.88rem; padding:.55rem .9rem; min-height:44px;
+}
+.party-row{display:grid; grid-template-columns:1fr 130px 44px; gap:.5rem; margin-bottom:.5rem; align-items:center}
+@media (max-width:420px){.party-row{grid-template-columns:1fr 104px 44px}}
+.party-row input{margin:0}
+.remove-party{
+  border:1.5px solid var(--line); background:var(--surface); border-radius:11px;
+  min-height:50px; font-size:1.1rem; font-weight:800; color:var(--flag);
+}
+.photo-drop{
+  border:2px dashed var(--line); border-radius:14px; padding:1rem; text-align:center; margin-top:.4rem;
+}
+.photo-drop img{max-width:100%; max-height:320px; border-radius:10px; margin-top:.6rem}
+.verdict{border-radius:16px; padding:1rem 1.05rem; margin-top:1rem; border:1.5px solid}
+.verdict.ok{background:var(--ok-bg); border-color:var(--ok)}
+.verdict.flag{background:var(--flag-bg); border-color:var(--flag)}
+.verdict h3{font-size:1.2rem; margin-bottom:.3rem}
+.check-item{
+  display:flex; gap:.7rem; padding:.85rem 0; border-bottom:1px solid var(--line); align-items:flex-start;
+}
+.check-item:last-child{border-bottom:0}
+.check-badge{
+  flex:none; width:34px; height:34px; border-radius:50%; display:grid; place-items:center;
+  font-weight:900; margin-top:2px;
+}
+.check-badge.ok{background:var(--ok-bg); color:var(--ok)}
+.check-badge.flag{background:var(--flag-bg); color:var(--flag)}
+.check-item h4{margin:0 0 .2rem; font-size:1rem}
+.check-item p{margin:0; color:var(--muted); font-size:.94rem}
+.check-item .maths{font-weight:700; color:var(--ink)}
+.sheet-end{margin-top:1rem; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:.9rem 1rem}
+
+/* ---------- claim ---------- */
+.example-claims{display:flex; flex-direction:column; gap:.55rem; margin-top:.8rem}
+.example-claims button{
+  text-align:left; border:1.5px solid var(--line); background:var(--surface);
+  border-radius:13px; padding:.8rem .95rem; min-height:52px; font-size:.95rem;
+}
+.example-claims button:hover{border-color:var(--green-2)}
+.claim-verdict{border-radius:16px; padding:1rem 1.05rem; margin-top:1rem; border:1.5px solid var(--line); background:var(--card)}
+.claim-verdict h3{font-size:1.15rem}
+
+/* ---------- polling unit ---------- */
+.pu-result{border:1.5px solid var(--green-2); background:var(--green-soft); border-radius:16px; padding:1rem 1.05rem; margin-top:1rem}
+.pu-result h3{font-size:1.15rem}
+.kv{display:grid; grid-template-columns:auto 1fr; gap:.25rem .9rem; font-size:.95rem; margin:.6rem 0}
+.kv dt{font-weight:700; color:var(--muted)}
+.kv dd{margin:0; font-weight:600}
+.checklist{list-style:none; padding:0; margin:.5rem 0}
+.checklist li{padding:.4rem 0 .4rem 1.9rem; position:relative}
+.checklist li::before{
+  content:"✓"; position:absolute; left:0; top:.35rem; width:24px; height:24px; border-radius:50%;
+  background:var(--green); color:#fff; display:grid; place-items:center; font-size:.8rem; font-weight:900;
+}
+
+/* ---------- help accordion ---------- */
+details.scenario{
+  border:1.5px solid var(--line); border-radius:16px; margin-top:.75rem; background:var(--card); overflow:hidden;
+}
+details.scenario summary{
+  padding:1rem 1.05rem; font-weight:800; font-size:1.02rem; cursor:pointer; list-style:none;
+  display:flex; justify-content:space-between; align-items:center; gap:.8rem; min-height:56px;
+}
+details.scenario summary::-webkit-details-marker{display:none}
+details.scenario summary::after{content:"+"; font-size:1.4rem; color:var(--green-2); flex:none}
+details.scenario[open ] summary::after{content:"–"}
+.scenario-body{padding:0 1.05rem 1.05rem}
+.scenario-body h4{margin:.9rem 0 .3rem; font-size:.95rem; text-transform:uppercase; letter-spacing:.04em; color:var(--green-2)}
+.scenario-body h4:first-child{margin-top:0}
+
+/* ---------- method ---------- */
+.method-grid{display:grid; grid-template-columns:1fr 1fr; gap:.8rem; margin-top:1rem}
+@media (max-width:560px){.method-grid{grid-template-columns:1fr}}
+.method-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1rem}
+.method-card h3{font-size:1.02rem}
+
+footer{
+  border-top:1px solid var(--line); margin-top:1rem;
+  padding:1.2rem .9rem calc(1.4rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  text-align:center; color:var(--muted); font-size:.88rem; max-width:880px; margin-left:auto; margin-right:auto;
+}
+footer strong{color:var(--ink)}
+[hidden]{display:none !important}
+@media (max-width:560px){ .brand > span > small{display:none} }
+#sheet-result,#claim-result,#pu-result{scroll-margin-top:76px}
+@media (prefers-reduced-motion:reduce){*{transition:none !important; animation:none !important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="2" width="30" height="30" rx="8" fill="#fff"/><path d="M10 17.5l4.5 4.5L24 12" fill="none" stroke="#0b3d2e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24.5" cy="24.5" r="4.5" fill="#e8a33d"/></svg>
+    <span>Voter Assistant<small data-en="Free • Nonpartisan • Nigeria" data-pid="Free • No party side • Nigeria">Free • Nonpartisan • Nigeria</small></span>
+  </div>
+  <div class="lang-toggle" role="group" aria-label="Language">
+    <button type="button" id="lang-en" aria-pressed="true">English</button>
+    <button type="button" id="lang-pid" aria-pressed="false">Pidgin</button>
+  </div>
+  <button type="button" class="textsize-btn" id="textsize" aria-pressed="false" aria-label="Large text">A+</button>
+</header>
+
+<nav class="tabs" aria-label="Sections" id="tabs">
+  <button type="button" data-view="home" aria-selected="true" data-en="Home" data-pid="Home">Home</button>
+  <button type="button" data-view="chat" aria-selected="false" data-en="Assistant" data-pid="Assistant">Assistant</button>
+  <button type="button" data-view="sheet" aria-selected="false" data-en="Check a sheet" data-pid="Check sheet">Check a sheet</button>
+  <button type="button" data-view="claim" aria-selected="false" data-en="Check a claim" data-pid="Check claim">Check a claim</button>
+  <button type="button" data-view="pu" aria-selected="false" data-en="Polling unit" data-pid="Polling unit">Polling unit</button>
+  <button type="button" data-view="help" aria-selected="false" data-en="Election day" data-pid="Election day">Election day</button>
+  <button type="button" data-view="method" aria-selected="false" data-en="Method" data-pid="How e dey work">Method</button>
+</nav>
+
+<main>
+<!-- ================= HOME ================= -->
+<section class="view active" id="view-home">
+  <div class="hero">
+    <h1><span data-en="Don’t trust us." data-pid="No just trust us.">Don’t trust us.</span><br>
+    <span class="accent" data-en="Check it yourself." data-pid="Check am yourself.">Check it yourself.</span></h1>
+    <p data-en="Free help for Nigerian voters to verify election information — your polling unit, a result sheet, or a viral claim — in plain language, with sources you can open yourself."
+       data-pid="Free help for Nigerian voters to confirm election tori — your polling unit, result sheet, or any viral claim — for plain language, with source wey you fit open yourself.">
+       Free help for Nigerian voters to verify election information — your polling unit, a result sheet, or a viral claim — in plain language, with sources you can open yourself.</p>
+    <span class="election-line" data-en="Presidential &amp; National Assembly: Sat 16 Jan 2027 • Governorship &amp; State Assembly: Sat 6 Feb 2027 • Polls 8:30am–2:30pm"
+          data-pid="Presidential &amp; National Assembly: Sat 16 Jan 2027 • Governorship &amp; State Assembly: Sat 6 Feb 2027 • Voting 8:30am–2:30pm">Presidential &amp; National Assembly: Sat 16 Jan 2027 • Governorship &amp; State Assembly: Sat 6 Feb 2027 • Polls 8:30am–2:30pm</span>
+  </div>
+
+  <div class="charter-strip" role="note">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <span data-en="We never declare results. Only INEC declares. We help you check."
+          data-pid="We no dey declare result. Na only INEC fit declare. We dey help you check.">We never declare results. Only INEC declares. We help you check.</span>
+  </div>
+
+  <div class="action-grid">
+    <button type="button" class="action-card" data-goto="pu">
+      <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 1114 0c0 5.4-7 11-7 11z" fill="none" stroke="#12604a" stroke-width="2"/><circle cx="12" cy="10" r="2.8" fill="#e8a33d"/></svg></span>
+      <strong data-en="Find my polling unit" data-pid="Find my polling unit">Find my polling unit</strong>
+      <span data-en="Know exactly where you vote, and check your registration on INEC." data-pid="Know exactly where you go vote, and confirm your registration for INEC.">Know exactly where you vote, and check your registration on INEC.</span>
+    </button>
+    <button type="button" class="action-card" data-goto="sheet">
+      <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="#12604a" stroke-width="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4" stroke="#12604a" stroke-width="2" stroke-linecap="round"/><path d="M14.5 16.5l1.8 1.8 3.2-3.6" fill="none" stroke="#e8a33d" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+      <strong data-en="Check a result sheet" data-pid="Check result sheet">Check a result sheet</strong>
+      <span data-en="Type the EC8A figures. We run the arithmetic checks in plain language." data-pid="Type the EC8A numbers. We go run the arithmetic check for plain language.">Type the EC8A figures. We run the arithmetic checks in plain language.</span>
+    </button>
+    <button type="button" class="action-card" data-goto="claim">
+      <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#12604a" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="#e8a33d" stroke-width="2.6" stroke-linecap="round"/><path d="M10.5 7.5v3.5M10.5 13.6v.2" stroke="#12604a" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+      <strong data-en="Check a claim" data-pid="Check claim">Check a claim</strong>
+      <span data-en="Paste a viral message. See if it matches a known falsehood — or how to check it." data-pid="Paste viral message. See whether e match known lie — or how you fit check am.">Paste a viral message. See if it matches a known falsehood — or how to check it.</span>
+    </button>
+    <button type="button" class="action-card" data-goto="help">
+      <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#12604a" stroke-width="2"/><path d="M12 7v5l3.5 2" fill="none" stroke="#e8a33d" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+      <strong data-en="Election day help" data-pid="Election day help">Election day help</strong>
+      <span data-en="BVAS wahala, name missing, late materials — calm, lawful steps." data-pid="BVAS wahala, name no dey, materials late — calm, lawful steps.">BVAS wahala, name missing, late materials — calm, lawful steps.</span>
+    </button>
+  </div>
+
+  <div class="counters" aria-label="Impact counters">
+    <div class="counter"><b id="count-sheets">0</b><span data-en="Sheets checked" data-pid="Sheets wey don check">Sheets checked</span></div>
+    <div class="counter"><b id="count-claims">0</b><span data-en="Claims checked" data-pid="Claims wey don check">Claims checked</span></div>
+    <div class="counter"><b id="count-voters">0</b><span data-en="Voters helped" data-pid="Voters wey we don help">Voters helped</span></div>
+  </div>
+  <p class="counter-note" data-en="Demo counters for this prototype session — they go up as you complete checks here. Nothing you type leaves your phone."
+     data-pid="Demo counters for this prototype session — dem go dey go up as you dey complete checks here. Nothing wey you type commot for your phone.">
+     Demo counters for this prototype session — they go up as you complete checks here. Nothing you type leaves your phone.</p>
+
+  <div class="home-note">
+    <h2 data-en="Ask the assistant" data-pid="Ask the assistant">Ask the assistant</h2>
+    <p data-en="Not sure where to start? Talk to the guided assistant in English or Pidgin. It will take you to the right tool and show its sources."
+       data-pid="You no sure where to start? Talk to the assistant for English or Pidgin. E go carry you go the right tool and show you source.">
+       Not sure where to start? Talk to the guided assistant in English or Pidgin. It will take you to the right tool and show its sources.</p>
+    <button type="button" class="btn" data-goto="chat" data-en="Open the assistant" data-pid="Open assistant">Open the assistant</button>
+  </div>
+</section>
+
+<!-- ================= ASSISTANT CHAT ================= -->
+<section class="view" id="view-chat">
+  <div class="section-head">
+    <h2 data-en="Voter Assistant" data-pid="Voter Assistant">Voter Assistant</h2>
+    <p data-en="Ask about your polling unit, PVC, result sheets, viral claims, BVAS accreditation, or IReV. Tap a quick reply or type your question."
+       data-pid="Ask about your polling unit, PVC, result sheet, viral claim, BVAS accreditation, or IReV. Tap quick reply or type your question.">
+       Ask about your polling unit, PVC, result sheets, viral claims, BVAS accreditation, or IReV. Tap a quick reply or type your question.</p>
+  </div>
+  <div class="chat-box">
+    <div class="chat-log" id="chat-log" aria-live="polite"></div>
+    <div class="quick-row" id="quick-row"></div>
+    <form class="chat-form" id="chat-form">
+      <input type="text" id="chat-input" autocomplete="off"
+             data-en-ph="Type your question… e.g. Where is my polling unit?"
+             data-pid-ph="Type your question… e.g. Where my polling unit dey?"
+             placeholder="Type your question… e.g. Where is my polling unit?" aria-label="Your question">
+      <button type="submit" class="btn" data-en="Send" data-pid="Send">Send</button>
+    </form>
+  </div>
+  <p class="proto-note" data-en="Prototype assistant: it answers from a fixed set of checked topics and routes you into the tools. It does not declare results and cannot see INEC’s register — official checks happen on INEC’s site, linked in every answer."
+     data-pid="Prototype assistant be this: e dey answer from checked topics wey we don prepare, and e go carry you enter the tools. E no dey declare result and e no fit see INEC register — official check na for INEC site, link dey every answer.">
+     Prototype assistant: it answers from a fixed set of checked topics and routes you into the tools. It does not declare results and cannot see INEC’s register — official checks happen on INEC’s site, linked in every answer.</p>
+</section>
+
+<!-- ================= EC8A CHECKER ================= -->
+<section class="view" id="view-sheet">
+  <div class="section-head">
+    <h2 data-en="Check a result sheet (Form EC8A)" data-pid="Check result sheet (Form EC8A)">Check a result sheet (Form EC8A)</h2>
+    <p data-en="Copy the figures exactly as written on the polling-unit result sheet. We run five arithmetic checks and explain each one. A flag is a question that needs explanation — never a verdict, and never a winner."
+       data-pid="Copy the numbers exactly as dem write am for polling-unit result sheet. We go run five arithmetic checks and explain each one. Flag na question wey need explanation — no be verdict, and no be winner declaration.">
+       Copy the figures exactly as written on the polling-unit result sheet. We run five arithmetic checks and explain each one. A flag is a question that needs explanation — never a verdict, and never a winner.</p>
+  </div>
+
+  <div class="sample-row" aria-label="Sample sheets">
+    <span class="hint" style="align-self:center" data-en="Try a sample sheet:" data-pid="Try sample sheet:">Try a sample sheet:</span>
+    <button type="button" data-sample="clean" data-en="Clean sheet" data-pid="Clean sheet">Clean sheet</button>
+    <button type="button" data-sample="mismatch" data-en="Arithmetic mismatch" data-pid="Arithmetic mismatch">Arithmetic mismatch</button>
+    <button type="button" data-sample="overvote" data-en="Over-voting" data-pid="Over-voting">Over-voting</button>
+  </div>
+
+  <form class="card" id="sheet-form" novalidate>
+    <label for="pu-name" data-en="Polling unit name / code" data-pid="Polling unit name / code">Polling unit name / code</label>
+    <input type="text" id="pu-name" placeholder="e.g. St. Mary’s Primary School — 25/11/04/007" autocomplete="off">
+
+    <div class="grid2">
+      <div>
+        <label for="registered" data-en="Registered voters" data-pid="Registered voters">Registered voters</label>
+        <input type="number" id="registered" min="0" inputmode="numeric" placeholder="0">
+      </div>
+      <div>
+        <label for="accredited" data-en="Accredited voters (BVAS)" data-pid="Accredited voters (BVAS)">Accredited voters (BVAS)</label>
+        <input type="number" id="accredited" min="0" inputmode="numeric" placeholder="0">
+      </div>
+    </div>
+
+    <label data-en="Votes for each party (as written)" data-pid="Votes for each party (as dem write am)">Votes for each party (as written)</label>
+    <div id="party-rows"></div>
+    <button type="button" class="btn ghost small" id="add-party" data-en="+ Add another party" data-pid="+ Add another party">+ Add another party</button>
+
+    <div class="grid2">
+      <div>
+        <label for="rejected" data-en="Rejected ballots" data-pid="Rejected ballots">Rejected ballots</label>
+        <input type="number" id="rejected" min="0" inputmode="numeric" placeholder="0">
+      </div>
+      <div>
+        <label for="total-valid" data-en="Total valid votes (figures, as written)" data-pid="Total valid votes (figures, as dem write am)">Total valid votes (figures, as written)</label>
+        <input type="number" id="total-valid" min="0" inputmode="numeric" placeholder="0">
+      </div>
+    </div>
+
+    <label for="total-words" data-en="Total valid votes in words (as written on the sheet)" data-pid="Total valid votes for words (as dem write am for sheet)">Total valid votes in words (as written on the sheet)</label>
+    <input type="text" id="total-words" placeholder="e.g. Four hundred and twelve" autocomplete="off">
+    <p class="hint" data-en="Leave blank if the sheet has no words line — we will skip that check and say so." data-pid="Leave am blank if sheet no get words line — we go skip that check and talk am.">Leave blank if the sheet has no words line — we will skip that check and say so.</p>
+
+    <label data-en="Photo of the sheet (optional)" data-pid="Photo of the sheet (if you get am)">Photo of the sheet (optional)</label>
+    <div class="photo-drop">
+      <input type="file" id="sheet-photo" accept="image/*" aria-label="Upload a photo of the result sheet">
+      <p class="hint" style="margin:.5rem 0 0" data-en="Your photo stays in your browser — it is never uploaded in this prototype. Live AI photo-reading connects in the next phase; for now, type the figures yourself and compare them against your photo."
+         data-pid="Your photo go stay for your browser — we no dey upload am for this prototype. Live AI photo-reading go connect for next phase; for now, type the numbers yourself and compare am with your photo.">
+         Your photo stays in your browser — it is never uploaded in this prototype. Live AI photo-reading connects in the next phase; for now, type the figures yourself and compare them against your photo.</p>
+      <img id="photo-preview" alt="Preview of your result sheet photo" hidden>
+    </div>
+
+    <div class="btn-row">
+      <button type="submit" class="btn amber" data-en="Run the checks" data-pid="Run the checks">Run the checks</button>
+      <button type="button" class="btn ghost" id="clear-sheet" data-en="Clear" data-pid="Clear">Clear</button>
+    </div>
+    <p class="hint" id="sheet-error" role="alert" hidden></p>
+  </form>
+
+  <div id="sheet-result" aria-live="polite"></div>
+</section>
+
+<!-- ================= CLAIM CHECKER ================= -->
+<section class="view" id="view-claim">
+  <div class="section-head">
+    <h2 data-en="Check a claim" data-pid="Check claim">Check a claim</h2>
+    <p data-en="Paste any viral election message. We match it against known falsehoods and rumour patterns. If we have not verified it, we say so plainly and show you how to check it yourself."
+       data-pid="Paste any viral election message. We go match am against known lies and rumour patterns. If we never verify am, we go talk am plain and show you how you fit check am yourself.">
+       Paste any viral election message. We match it against known falsehoods and rumour patterns. If we have not verified it, we say so plainly and show you how to check it yourself.</p>
+  </div>
+
+  <div class="card">
+    <label for="claim-text" data-en="Paste the claim here" data-pid="Paste the claim here">Paste the claim here</label>
+    <textarea id="claim-text" data-en-ph="e.g. BREAKING: INEC has declared the winner already, see results from 30 states…"
+      data-pid-ph="e.g. BREAKING: INEC don declare winner already, see result from 30 states…"
+      placeholder="e.g. BREAKING: INEC has declared the winner already, see results from 30 states…"></textarea>
+    <div class="btn-row">
+      <button type="button" class="btn amber" id="check-claim" data-en="Check this claim" data-pid="Check this claim">Check this claim</button>
+    </div>
+    <p class="hint" style="margin-top:.8rem" data-en="Or tap an example:" data-pid="Or tap example:">Or tap an example:</p>
+    <div class="example-claims">
+      <button type="button" data-example="0">“BREAKING: INEC has declared the winner! Full results from all states are out, share before they delete it!”</button>
+      <button type="button" data-example="1">“You don’t need a PVC this year — just come with any ID card and BVAS will accredit you.”</button>
+      <button type="button" data-example="2">“INEC server has been hacked, results on IReV are being changed tonight. Nobody should trust the portal.”</button>
+    </div>
+  </div>
+
+  <div id="claim-result" aria-live="polite"></div>
+</section>
+
+<!-- ================= POLLING UNIT ================= -->
+<section class="view" id="view-pu">
+  <div class="section-head">
+    <h2 data-en="Find my polling unit" data-pid="Find my polling unit">Find my polling unit</h2>
+    <p data-en="Walk through State → LGA → Ward → Polling unit. Sample data is loaded for eight states in this prototype; your official unit and registration status are confirmed on INEC’s own portal."
+       data-pid="Waka through State → LGA → Ward → Polling unit. Sample data dey for eight states for this prototype; your official unit and registration status na INEC portal go confirm am.">
+       Walk through State → LGA → Ward → Polling unit. Sample data is loaded for eight states in this prototype; your official unit and registration status are confirmed on INEC’s own portal.</p>
+  </div>
+
+  <div class="card">
+    <label for="sel-state" data-en="State" data-pid="State">State</label>
+    <select id="sel-state"></select>
+    <label for="sel-lga" data-en="Local Government Area (LGA)" data-pid="Local Government Area (LGA)">Local Government Area (LGA)</label>
+    <select id="sel-lga" disabled></select>
+    <label for="sel-ward" data-en="Ward / Registration Area" data-pid="Ward / Registration Area">Ward / Registration Area</label>
+    <select id="sel-ward" disabled></select>
+    <label for="sel-unit" data-en="Polling unit" data-pid="Polling unit">Polling unit</label>
+    <select id="sel-unit" disabled></select>
+    <p class="hint" id="pu-sample-note" style="margin-top:.7rem"></p>
+    <div id="pu-result" aria-live="polite"></div>
+  </div>
+
+  <div class="card">
+    <h3 data-en="Check my registration (official, on INEC)" data-pid="Check my registration (official, for INEC)">Check my registration (official, on INEC)</h3>
+    <ol class="tight">
+      <li data-en="Open INEC’s Voter Verification Service and choose name + date of birth, or your VIN (printed on your PVC)." data-pid="Open INEC Voter Verification Service, choose name + date of birth, or your VIN (wey dey your PVC).">Open INEC’s Voter Verification Service and choose name + date of birth, or your VIN (printed on your PVC).</li>
+      <li data-en="Select the state and LGA where you registered, and enter your details exactly as you registered them." data-pid="Select state and LGA where you register, enter your details exactly as you register am.">Select the state and LGA where you registered, and enter your details exactly as you registered them.</li>
+      <li data-en="Your record shows your ward and polling unit name and code. Screenshot it, then visit the unit before election day so the route is familiar." data-pid="Your record go show your ward and polling unit name and code. Screenshot am, then visit the unit before election day make road familiar.">Your record shows your ward and polling unit name and code. Screenshot it, then visit the unit before election day so the route is familiar.</li>
+      <li data-en="If you are not found, or your record looks wrong, go to your INEC LGA office with your PVC. Checking is free — never pay anyone, and only trust inecnigeria.org addresses you type yourself." data-pid="If dem no find you, or your record look wrong, go INEC LGA office with your PVC. Checking na free — no pay anybody, and only trust inecnigeria.org address wey you type yourself.">If you are not found, or your record looks wrong, go to your INEC LGA office with your PVC. Checking is free — never pay anyone, and only trust inecnigeria.org addresses you type yourself.</li>
+    </ol>
+    <div class="btn-row">
+      <a class="btn" href="https://cvr.inecnigeria.org/vvs" target="_blank" rel="noopener" data-en="INEC Voter Verification" data-pid="INEC Voter Verification">INEC Voter Verification</a>
+      <a class="btn ghost" href="https://cvr.inecnigeria.org/pu" target="_blank" rel="noopener" data-en="INEC Polling Unit Locator" data-pid="INEC Polling Unit Locator">INEC Polling Unit Locator</a>
+      <a class="btn ghost" href="https://www.inecnigeria.org/" target="_blank" rel="noopener">inecnigeria.org</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ELECTION DAY HELP ================= -->
+<section class="view" id="view-help">
+  <div class="section-head">
+    <h2 data-en="Election day help" data-pid="Election day help">Election day help</h2>
+    <p data-en="Polls open 8:30am and accreditation + voting run together until 2:30pm. If you are in the queue at 2:30pm, you are entitled to vote. Tap your situation for calm, lawful steps."
+       data-pid="Polls open 8:30am and accreditation + voting dey run together reach 2:30pm. If you dey queue by 2:30pm, you get right to vote. Tap your situation for calm, lawful steps.">
+       Polls open 8:30am and accreditation + voting run together until 2:30pm. If you are in the queue at 2:30pm, you are entitled to vote. Tap your situation for calm, lawful steps.</p>
+    <p><span class="pill warn" data-en="Golden rule: document, never confront." data-pid="Golden rule: document am, no confront anybody.">Golden rule: document, never confront.</span></p>
+  </div>
+  <div id="scenarios"></div>
+</section>
+
+<!-- ================= METHOD & CHARTER ================= -->
+<section class="view" id="view-method">
+  <div class="section-head">
+    <h2 data-en="Method &amp; charter" data-pid="How e dey work &amp; charter">Method &amp; charter</h2>
+    <p data-en="How the checks work, what our labels mean, and the promises we hold ourselves to. Our method is open so you can judge it — and correct us."
+       data-pid="How the checks dey work, wetin our labels mean, and the promises wey we hold ourselves to. Our method open make you fit judge am — and correct us.">
+       How the checks work, what our labels mean, and the promises we hold ourselves to. Our method is open so you can judge it — and correct us.</p>
+  </div>
+
+  <div class="method-grid">
+    <div class="method-card">
+      <h3 data-en="How the sheet checks work" data-pid="How sheet check dey work">How the sheet checks work</h3>
+      <ul class="tight">
+        <li data-en="Party votes must add up to the total valid votes written on the sheet." data-pid="Party votes suppose add reach total valid votes wey dem write for sheet.">Party votes must add up to the total valid votes written on the sheet.</li>
+        <li data-en="Valid + rejected ballots can never be more than accredited voters." data-pid="Valid + rejected ballots no fit pass accredited voters.">Valid + rejected ballots can never be more than accredited voters.</li>
+        <li data-en="Accredited voters can never be more than registered voters." data-pid="Accredited voters no fit pass registered voters.">Accredited voters can never be more than registered voters.</li>
+        <li data-en="Votes cast above accreditation is over-voting — flagged for explanation." data-pid="Votes wey pass accreditation na over-voting — we flag am for explanation.">Votes cast above accreditation is over-voting — flagged for explanation.</li>
+        <li data-en="The total in figures must match the total written in words." data-pid="Total for figures suppose match total wey dem write for words.">The total in figures must match the total written in words.</li>
+      </ul>
+      <p class="hint" data-en="These are arithmetic checks on the sheet in front of you. They cannot prove intent, and they never declare a winner." data-pid="Na arithmetic checks for the sheet wey dey your front be this. Dem no fit prove intention, and dem no dey declare winner.">These are arithmetic checks on the sheet in front of you. They cannot prove intent, and they never declare a winner.</p>
+    </div>
+    <div class="method-card">
+      <h3 data-en="Verification labels" data-pid="Verification labels">Verification labels</h3>
+      <ul class="tight">
+        <li><span class="pill ok" data-en="No problem found" data-pid="No problem found">No problem found</span> <span data-en="— the figures agree with each other. Still compare with IReV." data-pid="— the numbers agree with each other. Still compare am with IReV.">— the figures agree with each other. Still compare with IReV.</span></li>
+        <li><span class="pill flag" data-en="Flagged" data-pid="Flagged">Flagged</span> <span data-en="— something does not add up and needs a public explanation. A flag is a question, not a verdict." data-pid="— something no add up and e need public explanation. Flag na question, no be verdict.">— something does not add up and needs a public explanation. A flag is a question, not a verdict.</span></li>
+        <li><span class="pill warn" data-en="Not verified yet" data-pid="Never verify yet">Not verified yet</span> <span data-en="— we have no checked source for this claim. Treat it as unproven until INEC or the source image confirms it." data-pid="— we no get checked source for this claim. Treat am as unproven until INEC or source image confirm am.">— we have no checked source for this claim. Treat it as unproven until INEC or the source image confirms it.</span></li>
+      </ul>
+    </div>
+    <div class="method-card">
+      <h3 data-en="Nonpartisan charter" data-pid="Nonpartisan charter">Nonpartisan charter</h3>
+      <ul class="tight">
+        <li data-en="We never declare, project, or call results. Only INEC declares." data-pid="We no dey declare, project, or call result. Na only INEC fit declare.">We never declare, project, or call results. Only INEC declares.</li>
+        <li data-en="No candidate or party endorsement, ever. Equal help for every voter." data-pid="No candidate or party endorsement, ever. Equal help for every voter.">No candidate or party endorsement, ever. Equal help for every voter.</li>
+        <li data-en="Every answer points to a source you can open yourself." data-pid="Every answer point to source wey you fit open yourself.">Every answer points to a source you can open yourself.</li>
+        <li data-en="Flags are questions, not accusations. We distinguish data problems from proven wrongdoing." data-pid="Flags na questions, no be accusation. We separate data problem from proven wrongdoing.">Flags are questions, not accusations. We distinguish data problems from proven wrongdoing.</li>
+      </ul>
+    </div>
+    <div class="method-card">
+      <h3 data-en="Privacy &amp; corrections" data-pid="Privacy &amp; corrections">Privacy &amp; corrections</h3>
+      <ul class="tight">
+        <li data-en="In this prototype, photos stay on your device and no personal data is collected or sent anywhere." data-pid="For this prototype, photos stay for your device and we no dey collect or send your personal data anywhere.">In this prototype, photos stay on your device and no personal data is collected or sent anywhere.</li>
+        <li data-en="Never share your VIN, PVC photo, or BVN with any “helper” online. INEC checks are free." data-pid="No share your VIN, PVC photo, or BVN with any “helper” online. INEC check na free.">Never share your VIN, PVC photo, or BVN with any “helper” online. INEC checks are free.</li>
+        <li data-en="Corrections promise: when we get something wrong, we correct it fast, visibly, and keep a public log." data-pid="Corrections promise: when we get something wrong, we go correct am fast, for open, and keep public log.">Corrections promise: when we get something wrong, we correct it fast, visibly, and keep a public log.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 data-en="Official sources" data-pid="Official sources">Official sources</h3>
+    <div class="btn-row" style="margin-top:.4rem">
+      <a class="btn small" href="https://www.inecnigeria.org/" target="_blank" rel="noopener">INEC — inecnigeria.org</a>
+      <a class="btn small ghost" href="https://www.inecelectionresults.ng" target="_blank" rel="noopener" data-en="IReV Result Viewing Portal" data-pid="IReV Result Viewing Portal">IReV Result Viewing Portal</a>
+      <a class="btn small ghost" href="https://cvr.inecnigeria.org/vvs" target="_blank" rel="noopener" data-en="Voter Verification" data-pid="Voter Verification">Voter Verification</a>
+    </div>
+    <p class="hint" style="margin-top:.7rem" data-en="Type official addresses yourself where you can. Fake “result portals” and lookalike INEC sites appear every election — if a forwarded link asks for money or your PVC details, it is not INEC."
+       data-pid="Type official address yourself where you fit. Fake “result portal” and lookalike INEC site dey appear every election — if forwarded link ask for money or your PVC details, no be INEC be that.">
+       Type official addresses yourself where you can. Fake “result portals” and lookalike INEC sites appear every election — if a forwarded link asks for money or your PVC details, it is not INEC.</p>
+    <p style="margin-top:.8rem" data-en="Built by Chris / Skillzversity as a public service. Complements independent audits such as Mundx Analytics — they verify the documents forensically; this tool puts checking power in every voter’s hands in real time."
+       data-pid="Na Chris / Skillzversity build am as public service. E complement independent audits like Mundx Analytics — dem dey verify documents forensically; this tool put checking power for every voter hand for real time.">
+       Built by Chris / Skillzversity as a public service. Complements independent audits such as Mundx Analytics — they verify the documents forensically; this tool puts checking power in every voter’s hands in real time.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p><strong data-en="Educational tool — not INEC." data-pid="Educational tool — no be INEC.">Educational tool — not INEC.</strong>
+  <span data-en="Only INEC declares results. Always confirm against the source image on IReV and official INEC announcements."
+        data-pid="Na only INEC fit declare result. Always confirm with source image for IReV and official INEC announcement.">
+        Only INEC declares results. Always confirm against the source image on IReV and official INEC announcements.</span></p>
+  <p data-en="Free for every Nigerian voter • English &amp; Pidgin • Don’t trust us. Check it yourself."
+     data-pid="Free for every Nigerian voter • English &amp; Pidgin • No just trust us. Check am yourself.">
+     Free for every Nigerian voter • English &amp; Pidgin • Don’t trust us. Check it yourself.</p>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var lang = "en";
+function t(en, pid){ return lang === "pid" ? pid : en; }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function fmt(n){ return Number(n).toLocaleString("en-NG"); }
+
+/* ---------- counters (session demo) ---------- */
+var counts = { sheets:0, claims:0, voters:0 };
+function bump(key){
+  counts[key]++;
+  document.getElementById("count-sheets").textContent = counts.sheets;
+  document.getElementById("count-claims").textContent = counts.claims;
+  document.getElementById("count-voters").textContent = counts.voters;
+}
+
+/* ---------- navigation ---------- */
+var tabs = document.querySelectorAll("#tabs button");
+function showView(name){
+  document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+  var el = document.getElementById("view-" + name);
+  if (el) el.classList.add("active");
+  tabs.forEach(function(b){ b.setAttribute("aria-selected", b.dataset.view === name ? "true" : "false"); });
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+tabs.forEach(function(b){ b.addEventListener("click", function(){ showView(b.dataset.view); }); });
+document.querySelectorAll("[data-goto]").forEach(function(b){
+  b.addEventListener("click", function(){ showView(b.dataset.goto); });
+});
+document.addEventListener("click", function(e){
+  var g = e.target.closest("[data-goto-dynamic]");
+  if (g) showView(g.dataset.gotoDynamic);
+});
+
+/* ---------- language + text size ---------- */
+function applyLang(){
+  document.documentElement.lang = lang === "pid" ? "pcm" : "en";
+  document.getElementById("lang-en").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+  document.getElementById("lang-pid").setAttribute("aria-pressed", lang === "pid" ? "true" : "false");
+  document.querySelectorAll("[data-en]").forEach(function(el){
+    var v = lang === "pid" ? el.dataset.pid : el.dataset.en;
+    if (v != null) el.innerHTML = v;
+  });
+  document.querySelectorAll("[data-en-ph]").forEach(function(el){
+    el.placeholder = lang === "pid" ? el.dataset.pidPh : el.dataset.enPh;
+  });
+  renderQuickReplies();
+  renderScenarios();
+  updatePuNote();
+}
+document.getElementById("lang-en").addEventListener("click", function(){ lang = "en"; applyLang(); });
+document.getElementById("lang-pid").addEventListener("click", function(){ lang = "pid"; applyLang(); });
+document.getElementById("textsize").addEventListener("click", function(){
+  var on = document.documentElement.classList.toggle("large");
+  this.setAttribute("aria-pressed", on ? "true" : "false");
+});
+
+/* ================= CHAT ================= */
+var chatLog = document.getElementById("chat-log");
+var INEC = '<a href="https://www.inecnigeria.org/" target="_blank" rel="noopener">inecnigeria.org</a>';
+var IREV = '<a href="https://www.inecelectionresults.ng" target="_blank" rel="noopener">IReV (inecelectionresults.ng)</a>';
+var VVS  = '<a href="https://cvr.inecnigeria.org/vvs" target="_blank" rel="noopener">INEC Voter Verification</a>';
+
+function addMsg(html, who){
+  var d = document.createElement("div");
+  d.className = "msg " + who;
+  d.innerHTML = html;
+  chatLog.appendChild(d);
+  chatLog.scrollTop = chatLog.scrollHeight;
+  return d;
+}
+function botSay(en, pid){ addMsg(lang === "pid" ? pid : en, "bot"); }
+
+var QUICK = [
+  { en:"Where is my polling unit?", pid:"Where my polling unit dey?", topic:"pu" },
+  { en:"Check a result sheet", pid:"Check result sheet", topic:"sheet" },
+  { en:"Check a viral claim", pid:"Check viral claim", topic:"claim" },
+  { en:"BVAS failed to accredit me", pid:"BVAS no gree accredit me", topic:"bvas" },
+  { en:"How do I use IReV?", pid:"How I go use IReV?", topic:"irev" },
+  { en:"I lost my PVC", pid:"I don lose my PVC", topic:"pvc" }
+];
+function renderQuickReplies(){
+  var row = document.getElementById("quick-row");
+  row.innerHTML = "";
+  QUICK.forEach(function(q){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = lang === "pid" ? q.pid : q.en;
+    b.addEventListener("click", function(){
+      addMsg(esc(lang === "pid" ? q.pid : q.en), "user");
+      answerTopic(q.topic);
+    });
+    row.appendChild(b);
+  });
+}
+
+function answerTopic(topic){
+  bump("voters");
+  if (topic === "pu"){
+    botSay(
+      "<p>Your polling unit is the exact place INEC registered you — it is printed on your PVC, and INEC’s portal confirms it free.</p>" +
+      "<p>1) Open " + VVS + " and check with your name + date of birth, or your VIN.<br>" +
+      "2) Your ward and polling unit name/code will show.<br>" +
+      "3) Visit the unit before election day so the route is familiar.</p>" +
+      "<p>You can also walk through State → LGA → Ward here (sample data in this prototype):</p>" +
+      '<button type="button" class="btn small" data-goto-dynamic="pu">Find my polling unit</button>',
+      "<p>Your polling unit na the exact place INEC register you — e dey your PVC, and INEC portal go confirm am free.</p>" +
+      "<p>1) Open " + VVS + ", check with your name + date of birth, or your VIN.<br>" +
+      "2) Your ward and polling unit name/code go show.<br>" +
+      "3) Visit the unit before election day make road familiar.</p>" +
+      "<p>You fit also waka State → LGA → Ward here (sample data for this prototype):</p>" +
+      '<button type="button" class="btn small" data-goto-dynamic="pu">Find my polling unit</button>'
+    );
+  } else if (topic === "sheet"){
+    botSay(
+      "<p>Good — checking the sheet yourself is exactly the point. Copy the EC8A figures into the checker: registered, accredited, each party’s votes, rejected, total valid in figures and in words.</p>" +
+      "<p>We run five arithmetic checks and explain each. A flag means “needs explanation” — never fraud, never a winner. Then compare against the source image on " + IREV + ".</p>" +
+      '<button type="button" class="btn small" data-goto-dynamic="sheet">Open the sheet checker</button>',
+      "<p>Correct — to check sheet yourself na the whole point. Copy EC8A numbers enter checker: registered, accredited, each party votes, rejected, total valid for figures and for words.</p>" +
+      "<p>We go run five arithmetic checks explain each one. Flag mean “need explanation” — no be fraud, no be winner. Then compare am with source image for " + IREV + ".</p>" +
+      '<button type="button" class="btn small" data-goto-dynamic="sheet">Open sheet checker</button>'
+    );
+  } else if (topic === "claim"){
+    botSay(
+      "<p>Paste the viral message into the claim checker. We match it against known falsehoods; if it is not verified yet, we say so and show you the 4-step check.</p>" +
+      "<p>Rule of thumb: no polling-unit source image, no INEC announcement — no forwarding.</p>" +
+      '<button type="button" class="btn small" data-goto-dynamic="claim">Open the claim checker</button>',
+      "<p>Paste the viral message enter claim checker. We go match am against known lies; if we never verify am, we go talk am and show you 4-step check.</p>" +
+      "<p>Rule be say: no polling-unit source image, no INEC announcement — no forward am.</p>" +
+      '<button type="button" class="btn small" data-goto-dynamic="claim">Open claim checker</button>'
+    );
+  } else if (topic === "bvas"){
+    botSay(
+      "<p>Stay calm — this has a lawful path:</p>" +
+      "<p>1) Ask the official to try facial recognition if fingerprint fails (clean, dry fingers help).<br>" +
+      "2) If the BVAS device itself fails, the presiding officer must call the ward technical team (RATECH) for repair or a replacement. There is no manual accreditation bypass.<br>" +
+      "3) If no replacement comes, INEC’s rules provide for the poll at that unit to be rescheduled — note the time, document from a safe distance, and report through INEC channels. Never confront officials.</p>" +
+      '<button type="button" class="btn small" data-goto-dynamic="help">Election day help</button>',
+      "<p>Calm down — lawful way dey:</p>" +
+      "<p>1) Tell official make e try facial recognition if fingerprint fail (clean, dry finger dey help).<br>" +
+      "2) If BVAS device itself fail, presiding officer suppose call ward technical team (RATECH) for repair or replacement. No manual accreditation bypass dey.<br>" +
+      "3) If replacement no come, INEC rules provide say dem fit reschedule poll for that unit — note time, document from safe distance, report through INEC channel. No confront official.</p>" +
+      '<button type="button" class="btn small" data-goto-dynamic="help">Election day help</button>'
+    );
+  } else if (topic === "irev"){
+    botSay(
+      "<p>IReV is INEC’s public window on polling-unit result sheets. After counting, the presiding officer photographs the signed Form EC8A with the BVAS and uploads it to " + IREV + ".</p>" +
+      "<p>To check yours: type the address yourself (beware fake portals), create a free account, choose the election, then State → LGA → Ward → your polling unit, and open the sheet image.</p>" +
+      "<p>IReV does not add up votes or declare winners — collation is manual (EC8A → ward → LGA → state) and only INEC declares.</p>",
+      "<p>IReV na INEC public window for polling-unit result sheets. After counting, presiding officer go photograph signed Form EC8A with BVAS upload am go " + IREV + ".</p>" +
+      "<p>To check your own: type address yourself (shine eye for fake portal), create free account, choose election, then State → LGA → Ward → your polling unit, open sheet image.</p>" +
+      "<p>IReV no dey add votes or declare winner — collation na manual (EC8A → ward → LGA → state) and na only INEC fit declare.</p>"
+    );
+  } else if (topic === "pvc"){
+    botSay(
+      "<p>No PVC, no voting — you must present your PVC and pass BVAS accreditation at your registered unit. Nobody can accredit you with another ID card.</p>" +
+      "<p>If your PVC is lost or damaged, go to your INEC LGA office now — before election week — and ask about replacement. Confirm your registration free at " + VVS + ". Never pay anyone who promises a PVC online.</p>",
+      "<p>No PVC, no voting — you must show your PVC and pass BVAS accreditation for your registered unit. Nobody fit accredit you with another ID card.</p>" +
+      "<p>If your PVC lost or spoil, go INEC LGA office now — before election week — ask about replacement. Confirm your registration free for " + VVS + ". No pay anybody wey promise PVC online.</p>"
+    );
+  } else if (topic === "register"){
+    botSay(
+      "<p>Check whether INEC has you on the register at " + VVS + " — name + date of birth, or VIN. It is free.</p>" +
+      "<p>If you are not found, or your details are wrong, visit your INEC LGA office with your PVC. Do it now, not on election morning.</p>" +
+      '<button type="button" class="btn small" data-goto-dynamic="pu">Registration guidance</button>',
+      "<p>Check whether INEC get you for register for " + VVS + " — name + date of birth, or VIN. Na free.</p>" +
+      "<p>If dem no find you, or your details wrong, visit INEC LGA office with your PVC. Do am now, no be election morning.</p>" +
+      '<button type="button" class="btn small" data-goto-dynamic="pu">Registration guidance</button>'
+    );
+  } else if (topic === "time"){
+    botSay(
+      "<p>Polls open 8:30am; accreditation and voting run together until 2:30pm. <strong>If you are in the queue at 2:30pm, you are entitled to be accredited and vote</strong> — an official should stand behind the last person in line. Arrive early anyway: queues and late materials are real.</p>",
+      "<p>Polls open 8:30am; accreditation and voting dey run together reach 2:30pm. <strong>If you dey queue by 2:30pm, you get right to accredit and vote</strong> — official suppose stand behind last person for line. Still come early: queue and late materials real.</p>"
+    );
+  } else if (topic === "buying"){
+    botSay(
+      "<p>Your vote is secret and it is yours — selling it is an offence, and nobody can verify how you voted inside the booth.</p>" +
+      "<p>If someone offers money: do not argue or fight. Decline calmly or walk away, note time/place from a safe distance, and report to INEC officials, accredited observers, or security. Document, never confront.</p>" +
+      '<button type="button" class="btn small" data-goto-dynamic="help">Election day help</button>',
+      "<p>Your vote na secret and na your own — to sell am na offence, and nobody fit verify how you vote inside booth.</p>" +
+      "<p>If person offer money: no argue, no fight. Decline calm or waka comot, note time/place from safe distance, report to INEC official, accredited observer, or security. Document am, no confront.</p>" +
+      '<button type="button" class="btn small" data-goto-dynamic="help">Election day help</button>'
+    );
+  } else {
+    botSay(
+      "<p>I can help with: finding your polling unit, checking a result sheet, checking a viral claim, PVC and registration questions, BVAS accreditation problems, and how IReV works.</p>" +
+      "<p>Tap a quick reply below, or try words like “polling unit”, “PVC”, “result sheet”, “claim”, “BVAS”, “IReV”. Official information always lives at " + INEC + ".</p>",
+      "<p>I fit help with: find your polling unit, check result sheet, check viral claim, PVC and registration question, BVAS accreditation wahala, and how IReV dey work.</p>" +
+      "<p>Tap quick reply below, or try words like “polling unit”, “PVC”, “result sheet”, “claim”, “BVAS”, “IReV”. Official information always dey " + INEC + ".</p>"
+    );
+  }
+}
+
+function routeText(text){
+  var s = text.toLowerCase();
+  if (/(polling unit|where.*vote|my unit|pu\b)/.test(s)) return "pu";
+  if (/(result sheet|ec8a|sheet|figures|over.?vot)/.test(s)) return "sheet";
+  if (/(claim|rumou?r|viral|fake|true|lie|whatsapp|forward)/.test(s)) return "claim";
+  if (/(bvas|accredit|fingerprint|face)/.test(s)) return "bvas";
+  if (/irev/.test(s)) return "irev";
+  if (/(pvc|card|lost)/.test(s)) return "pvc";
+  if (/(register|registration|my name|vin)/.test(s)) return "register";
+  if (/(time|queue|close|late|2:30|when)/.test(s)) return "time";
+  if (/(money|buy|sell|bribe)/.test(s)) return "buying";
+  return "fallback";
+}
+document.getElementById("chat-form").addEventListener("submit", function(e){
+  e.preventDefault();
+  var input = document.getElementById("chat-input");
+  var text = input.value.trim();
+  if (!text) return;
+  addMsg(esc(text), "user");
+  input.value = "";
+  answerTopic(routeText(text));
+});
+botSay(
+  "<p><strong>Welcome.</strong> I’m the prototype Voter Assistant. What do you want to check today?</p><p>Tap a quick reply or type your question. I’ll show sources, and I never declare results — only INEC does.</p>",
+  "<p><strong>Welcome.</strong> Na prototype Voter Assistant be this. Wetin you wan check today?</p><p>Tap quick reply or type your question. I go show you source, and I no dey declare result — na only INEC fit.</p>"
+);
+
+/* ================= EC8A CHECKER ================= */
+var partyWrap = document.getElementById("party-rows");
+function addPartyRow(name, votes){
+  var row = document.createElement("div");
+  row.className = "party-row";
+  row.innerHTML =
+    '<input type="text" class="party-name" value="' + esc(name || "") + '" aria-label="Party name" placeholder="Party">' +
+    '<input type="number" class="party-votes" min="0" inputmode="numeric" value="' + (votes == null ? "" : votes) + '" aria-label="Votes" placeholder="0">' +
+    '<button type="button" class="remove-party" aria-label="Remove party">×</button>';
+  row.querySelector(".remove-party").addEventListener("click", function(){ row.remove(); });
+  partyWrap.appendChild(row);
+}
+["APC","PDP","LP","NNPP","APGA"].forEach(function(p){ addPartyRow(p, ""); });
+document.getElementById("add-party").addEventListener("click", function(){ addPartyRow("", ""); });
+
+var SAMPLES = {
+  clean:    { pu:"Sample PU — Community Primary School (sample)", reg:850, acc:420, rej:8,
+              parties:[["APC",180],["PDP",140],["LP",72],["NNPP",10],["APGA",10]],
+              total:412, words:"Four hundred and twelve" },
+  mismatch: { pu:"Sample PU — Town Hall Gate (sample)", reg:750, acc:500, rej:12,
+              parties:[["APC",210],["PDP",160],["LP",90],["NNPP",15],["APGA",5]],
+              total:505, words:"Five hundred and five" },
+  overvote: { pu:"Sample PU — Market Square (sample)", reg:600, acc:300, rej:5,
+              parties:[["APC",190],["PDP",150],["LP",45],["NNPP",0],["APGA",0]],
+              total:385, words:"Three hundred and eighty-five" }
+};
+document.querySelectorAll("[data-sample]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var s = SAMPLES[b.dataset.sample];
+    document.getElementById("pu-name").value = s.pu;
+    document.getElementById("registered").value = s.reg;
+    document.getElementById("accredited").value = s.acc;
+    document.getElementById("rejected").value = s.rej;
+    document.getElementById("total-valid").value = s.total;
+    document.getElementById("total-words").value = s.words;
+    partyWrap.innerHTML = "";
+    s.parties.forEach(function(p){ addPartyRow(p[0], p[1]); });
+    runSheetChecks();
+  });
+});
+document.getElementById("clear-sheet").addEventListener("click", function(){
+  ["pu-name","registered","accredited","rejected","total-valid","total-words"].forEach(function(id){
+    document.getElementById(id).value = "";
+  });
+  partyWrap.innerHTML = "";
+  ["APC","PDP","LP","NNPP","APGA"].forEach(function(p){ addPartyRow(p, ""); });
+  document.getElementById("sheet-result").innerHTML = "";
+  document.getElementById("photo-preview").hidden = true;
+  document.getElementById("sheet-photo").value = "";
+});
+document.getElementById("sheet-photo").addEventListener("change", function(){
+  var f = this.files && this.files[0];
+  var img = document.getElementById("photo-preview");
+  if (!f){ img.hidden = true; return; }
+  img.src = URL.createObjectURL(f);
+  img.hidden = false;
+});
+
+/* number -> English words (for figures-vs-words check) */
+function numToWords(n){
+  if (n === 0) return "zero";
+  var ones = ["","one","two","three","four","five","six","seven","eight","nine","ten",
+    "eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+  var tens = ["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+  function under1000(x){
+    var out = "";
+    if (x >= 100){ out += ones[Math.floor(x/100)] + " hundred"; x = x % 100; if (x) out += " and "; }
+    if (x >= 20){ out += tens[Math.floor(x/10)]; if (x % 10) out += "-" + ones[x % 10]; }
+    else if (x > 0){ out += ones[x]; }
+    return out;
+  }
+  var parts = [];
+  var scales = [[1000000,"million"],[1000,"thousand"]];
+  scales.forEach(function(sc){
+    if (n >= sc[0]){
+      parts.push(under1000(Math.floor(n / sc[0])) + " " + sc[1]);
+      n = n % sc[0];
+    }
+  });
+  if (n > 0) parts.push(under1000(n));
+  return parts.join(" ").replace(/\s+/g, " ").trim();
+}
+function normalizeWords(s){
+  return s.toLowerCase().replace(/[^a-z\s-]/g, " ").replace(/-/g, " ")
+          .replace(/\band\b/g, " ").replace(/\s+/g, " ").trim();
+}
+function numVal(id){
+  var v = document.getElementById(id).value.trim();
+  return v === "" ? null : Number(v);
+}
+
+var lastSheetSummary = "";
+function runSheetChecks(){
+  var err = document.getElementById("sheet-error");
+  var reg = numVal("registered"), acc = numVal("accredited"),
+      rej = numVal("rejected"), total = numVal("total-valid");
+  var words = document.getElementById("total-words").value.trim();
+  var puName = document.getElementById("pu-name").value.trim();
+  var parties = [];
+  partyWrap.querySelectorAll(".party-row").forEach(function(row){
+    var name = row.querySelector(".party-name").value.trim();
+    var v = row.querySelector(".party-votes").value.trim();
+    if (name !== "" || v !== "") parties.push({ name: name || "Party", votes: v === "" ? 0 : Number(v) });
+  });
+  if (reg == null || acc == null || rej == null || total == null || parties.length === 0){
+    err.hidden = false;
+    err.textContent = t(
+      "Please fill registered, accredited, rejected, total valid votes, and at least one party’s votes — or tap a sample sheet above.",
+      "Abeg fill registered, accredited, rejected, total valid votes, and at least one party votes — or tap sample sheet above.");
+    return;
+  }
+  err.hidden = true;
+
+  var partySum = parties.reduce(function(a,p){ return a + p.votes; }, 0);
+  var cast = total + rej;
+  var checks = [];
+
+  /* (a) party sum vs total valid */
+  checks.push({
+    ok: partySum === total,
+    titleEn:"Party votes add up to total valid votes",
+    titlePid:"Party votes add reach total valid votes",
+    maths: parties.map(function(p){ return p.name + " " + fmt(p.votes); }).join(" + ") +
+           " = " + fmt(partySum) + "  vs  " + t("written total","written total") + " " + fmt(total),
+    okEn:"The party figures add up exactly to the total valid votes written on the sheet.",
+    okPid:"Party numbers add exactly reach total valid votes wey dem write for sheet.",
+    flagEn:"The party figures add up to " + fmt(partySum) + ", but the sheet writes total valid votes as " + fmt(total) +
+           " — a difference of " + fmt(Math.abs(partySum - total)) + ". Someone must explain which figure is wrong. Recheck your typing against the photo first.",
+    flagPid:"Party numbers add reach " + fmt(partySum) + ", but sheet write total valid votes as " + fmt(total) +
+           " — difference of " + fmt(Math.abs(partySum - total)) + ". Somebody must explain which number wrong. First recheck your typing against photo."
+  });
+  /* (b) valid + rejected vs accredited */
+  checks.push({
+    ok: cast <= acc,
+    titleEn:"Ballots cast do not exceed accredited voters",
+    titlePid:"Ballots cast no pass accredited voters",
+    maths: fmt(total) + " valid + " + fmt(rej) + " rejected = " + fmt(cast) +
+           "  vs  " + fmt(acc) + " accredited",
+    okEn: cast === acc
+      ? "Every accredited voter’s ballot is accounted for: valid + rejected equals accreditation."
+      : "Valid + rejected (" + fmt(cast) + ") is within the " + fmt(acc) + " accredited voters. A small gap can happen if some accredited voters did not cast a ballot.",
+    okPid: cast === acc
+      ? "Every accredited voter ballot don account: valid + rejected equal accreditation."
+      : "Valid + rejected (" + fmt(cast) + ") dey inside " + fmt(acc) + " accredited voters. Small gap fit happen if some accredited voters no cast ballot.",
+    flagEn:"Valid + rejected is " + fmt(cast) + " ballots, but only " + fmt(acc) + " voters were accredited. " +
+           fmt(cast - acc) + " more ballots than accredited voters cannot happen in a clean count — this needs a public explanation.",
+    flagPid:"Valid + rejected na " + fmt(cast) + " ballots, but na only " + fmt(acc) + " voters accredit. " +
+           fmt(cast - acc) + " ballots pass accredited voters no fit happen for clean count — this one need public explanation."
+  });
+  /* (c) accredited vs registered */
+  checks.push({
+    ok: acc <= reg,
+    titleEn:"Accredited voters do not exceed registered voters",
+    titlePid:"Accredited voters no pass registered voters",
+    maths: fmt(acc) + " accredited  vs  " + fmt(reg) + " registered",
+    okEn:"Accreditation is within the register for this unit (" + fmt(acc) + " of " + fmt(reg) + " registered voters turned out).",
+    okPid:"Accreditation dey inside register for this unit (" + fmt(acc) + " of " + fmt(reg) + " registered voters come out).",
+    flagEn:"More people were accredited (" + fmt(acc) + ") than are registered at this unit (" + fmt(reg) +
+           "). That is impossible on a correct register — it needs a public explanation.",
+    flagPid:"People wey accredit (" + fmt(acc) + ") pass people wey register for this unit (" + fmt(reg) +
+           "). That one impossible for correct register — e need public explanation."
+  });
+  /* (d) over-voting */
+  var overVoting = cast > acc || acc > reg;
+  checks.push({
+    ok: !overVoting,
+    titleEn:"Over-voting check",
+    titlePid:"Over-voting check",
+    maths: t("votes cast","votes cast") + " " + fmt(cast) + "  vs  " + t("accreditation","accreditation") + " " + fmt(acc),
+    okEn:"No over-voting signal: votes cast do not exceed accreditation, and accreditation does not exceed the register.",
+    okPid:"No over-voting signal: votes cast no pass accreditation, and accreditation no pass register.",
+    flagEn:"This sheet shows an over-voting signal — more votes (or accreditations) than the unit can lawfully produce. " +
+           "Under the Electoral Act, votes cast above accreditation put the unit’s result at risk of cancellation. Flag it, keep the photo, and report through INEC/observers. A flag is a question, not a verdict.",
+    flagPid:"This sheet show over-voting signal — votes (or accreditations) pass wetin unit fit lawfully produce. " +
+           "Under Electoral Act, votes wey pass accreditation put unit result for risk of cancellation. Flag am, keep photo, report through INEC/observers. Flag na question, no be verdict."
+  });
+  /* (e) figures vs words */
+  if (words !== ""){
+    var expected = numToWords(total);
+    var match = normalizeWords(words) === normalizeWords(expected);
+    checks.push({
+      ok: match,
+      titleEn:"Total in figures matches total in words",
+      titlePid:"Total for figures match total for words",
+      maths: fmt(total) + "  =  “" + expected + "”  vs  " + t("sheet says","sheet talk") + " “" + words + "”",
+      okEn:"The words on the sheet say the same total as the figures. Words are harder to alter quietly, so this match matters.",
+      okPid:"Words for sheet talk same total as figures. Words hard to alter quietly, so this match matter.",
+      flagEn:"The figures say " + fmt(total) + " (“" + expected + "”) but the words read “" + words +
+             "”. Figures and words disagreeing is a classic alteration signal — it needs a public explanation.",
+      flagPid:"Figures talk " + fmt(total) + " (“" + expected + "”) but words read “" + words +
+             "”. Figures and words wey no agree na classic alteration signal — e need public explanation."
+    });
+  } else {
+    checks.push({
+      ok: null,
+      titleEn:"Total in figures vs words — not checked",
+      titlePid:"Total for figures vs words — we no check am",
+      maths: t("No words line entered.","No words line enter."),
+      okEn:"", okPid:"",
+      flagEn:"You left the words line blank, so we skipped this check. If the sheet has a words line, add it — figures-vs-words is one of the strongest checks.",
+      flagPid:"You leave words line blank, so we skip this check. If sheet get words line, add am — figures-vs-words na one of strongest checks."
+    });
+  }
+
+  var flagged = checks.filter(function(c){ return c.ok === false; }).length;
+  var verdictOk = flagged === 0;
+
+  var html = "";
+  html += '<div class="verdict ' + (verdictOk ? "ok" : "flag") + '">';
+  html += "<h3>" + (verdictOk
+    ? t("✓ No arithmetic problem found", "✓ No arithmetic problem found")
+    : t("⚑ Flagged — needs explanation", "⚑ Flagged — e need explanation")) + "</h3>";
+  html += "<p>" + (puName ? "<strong>" + esc(puName) + "</strong> — " : "") + (verdictOk
+    ? t("The figures on this sheet agree with each other. That is necessary, not sufficient: still compare the sheet against the source image on IReV, because arithmetic cannot catch a sheet that was rewritten consistently.",
+        "Numbers for this sheet agree with each other. That one necessary, but e no sufficient: still compare sheet with source image for IReV, because arithmetic no fit catch sheet wey dem rewrite consistently.")
+    : t(flagged + " check(s) flagged. A flag is a question that needs a public explanation — it is not proof of fraud, and it never declares a winner. First recheck your typing against the photo, then compare with IReV.",
+        flagged + " check(s) flag. Flag na question wey need public explanation — no be proof of fraud, and e no dey declare winner. First recheck your typing against photo, then compare with IReV.")) + "</p></div>";
+
+  html += '<div class="card" style="margin-top:.8rem">';
+  checks.forEach(function(c){
+    var badge = c.ok === true ? "ok" : (c.ok === false ? "flag" : "flag");
+    var symbol = c.ok === true ? "✓" : (c.ok === false ? "!" : "?");
+    var pill = c.ok === true
+      ? '<span class="pill ok">' + t("Pass","Pass") + "</span>"
+      : (c.ok === false
+        ? '<span class="pill flag">' + t("Flagged","Flagged") + "</span>"
+        : '<span class="pill warn">' + t("Skipped","Skipped") + "</span>");
+    html += '<div class="check-item"><span class="check-badge ' + badge + '">' + symbol + "</span><div>" +
+      "<h4>" + esc(t(c.titleEn, c.titlePid)) + " " + pill + "</h4>" +
+      '<p class="maths">' + esc(c.maths) + "</p>" +
+      "<p>" + esc(c.ok === true ? t(c.okEn, c.okPid) : t(c.flagEn, c.flagPid)) + "</p>" +
+      "</div></div>";
+  });
+  html += "</div>";
+
+  html += '<div class="sheet-end"><p><strong>' +
+    t("Next step — compare against the source.", "Next step — compare with source.") + "</strong> " +
+    t("Open this polling unit on ", "Open this polling unit for ") + IREV +
+    t(" and compare every figure with the uploaded EC8A image. If the image differs from the sheet posted at the unit, keep both photos with time and place, and report through INEC and accredited observers.",
+      " compare every number with EC8A image wey dem upload. If image different from sheet wey dem post for unit, keep both photos with time and place, report through INEC and accredited observers.") +
+    "</p><p><strong>" + t("Only INEC declares results.", "Na only INEC fit declare result.") + "</strong></p>" +
+    '<div class="btn-row"><button type="button" class="btn ghost small" id="copy-summary">' +
+    t("Copy check summary", "Copy check summary") + "</button></div></div>";
+
+  document.getElementById("sheet-result").innerHTML = html;
+  lastSheetSummary =
+    "Voter Assistant sheet check" + (puName ? " — " + puName : "") + "\n" +
+    "Registered " + fmt(reg) + " | Accredited " + fmt(acc) + " | Valid " + fmt(total) +
+    " | Rejected " + fmt(rej) + " | Party sum " + fmt(partySum) + "\n" +
+    "Verdict: " + (verdictOk ? "No arithmetic problem found" : "Flagged — needs explanation (" + flagged + " check(s))") + "\n" +
+    "Compare against the source image on IReV. Only INEC declares results.";
+  var copyBtn = document.getElementById("copy-summary");
+  if (copyBtn) copyBtn.addEventListener("click", function(){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(lastSheetSummary).then(function(){
+        copyBtn.textContent = t("Copied ✓", "Copied ✓");
+      });
+    }
+  });
+  bump("sheets"); bump("voters");
+  document.getElementById("sheet-result").scrollIntoView({ behavior:"smooth", block:"start" });
+}
+document.getElementById("sheet-form").addEventListener("submit", function(e){
+  e.preventDefault(); runSheetChecks();
+});
+
+/* ================= CLAIM CHECKER ================= */
+var CLAIMS = [
+  { keys:["declare","declared","winner","has won","results are out","final result","inec has announced"],
+    verdict:"False",
+    titleEn:"Fake early declaration",
+    titlePid:"Fake early declaration",
+    en:"Only INEC declares results, after manual collation from polling unit → ward → LGA → state. A viral message announcing a winner before INEC’s declaration — especially without polling-unit source sheets — is not a declaration, whatever party it favours. Check INEC’s official channels and IReV sheet images, not forwarded totals.",
+    pid:"Na only INEC fit declare result, after manual collation from polling unit → ward → LGA → state. Viral message wey announce winner before INEC declaration — especially without polling-unit source sheets — no be declaration, whichever party e favour. Check INEC official channel and IReV sheet images, no be forwarded totals." },
+  { keys:["2023","old photo","old video","recycled","last election","throwback"],
+    verdict:"Misleading",
+    titleEn:"Recycled photo or video",
+    titlePid:"Recycled photo or video",
+    en:"Photos and videos from the 2023 elections (or other countries) are reposted every cycle as if they were today. Check for old banners, dates, weather, and uniforms; search the image; and ask: which polling unit, what time, where is the source? Without those, treat it as unproven.",
+    pid:"Photos and videos from 2023 elections (or other countries) dey repost every cycle like say na today. Check old banners, dates, weather, uniforms; search the image; ask: which polling unit, wetin time, where source dey? Without those, treat am as unproven." },
+  { keys:["bvas transmit","bvas transmits","transmitted the result","electronic transmission","server result","bvas sends"],
+    verdict:"Misleading",
+    titleEn:"“BVAS transmits results” — half true",
+    titlePid:"“BVAS transmit result” — half true",
+    en:"BVAS accredits voters (fingerprint/face) and uploads a photograph of the signed EC8A result sheet to IReV. It does not tally votes into a declared result: collation is manual from the paper EC8A chain, and if transmission fails, the signed paper sheet remains the primary record. Anyone claiming “the server already has the final result” is misleading you.",
+    pid:"BVAS dey accredit voters (fingerprint/face) and upload photograph of signed EC8A result sheet go IReV. E no dey tally votes enter declared result: collation na manual from paper EC8A chain, and if transmission fail, signed paper sheet remain primary record. Anybody wey claim “server don get final result” dey mislead you." },
+  { keys:["without pvc","no pvc","any id","id card","just come","no need pvc","don't need a pvc","dont need"],
+    verdict:"False",
+    titleEn:"Voting without a PVC",
+    titlePid:"Voting without PVC",
+    en:"No PVC, no voting. You must present your Permanent Voter Card and pass BVAS biometric accreditation at the polling unit where you registered. No other ID card, slip from a party, or “helper” can substitute. If your PVC is lost, go to your INEC LGA office before election week.",
+    pid:"No PVC, no voting. You must show your Permanent Voter Card and pass BVAS biometric accreditation for polling unit where you register. No other ID card, party slip, or “helper” fit substitute. If your PVC lost, go INEC LGA office before election week." },
+  { keys:["postpone","postponed","shifted","cancelled election","election cancelled","new date","moved the election"],
+    verdict:"Unverified",
+    titleEn:"Election postponement rumour",
+    titlePid:"Election postponement rumour",
+    en:"Postponement claims spread every cycle, sometimes with fake INEC letterheads. Only an announcement on INEC’s official channels (inecnigeria.org and verified INEC accounts) changes the date. Until INEC itself says so, plan for the published date: 16 January 2027 (presidential/National Assembly) and 6 February 2027 (governorship/State Assembly).",
+    pid:"Postponement claims dey spread every cycle, sometimes with fake INEC letterhead. Na only announcement for INEC official channels (inecnigeria.org and verified INEC accounts) fit change date. Until INEC itself talk am, plan for published date: 16 January 2027 (presidential/National Assembly) and 6 February 2027 (governorship/State Assembly)." },
+  { keys:["doctored","edited result","fake result sheet","altered sheet","photoshop","result sheet image","sheet is fake"],
+    verdict:"Unverified",
+    titleEn:"Doctored result-sheet image",
+    titlePid:"Doctored result-sheet image",
+    en:"A result-sheet photo can be edited, cropped, or taken from another unit. Verify before sharing: find the same polling unit on IReV and compare the uploaded EC8A image figure by figure; run the arithmetic checks here; look for the presiding officer’s signature/stamp and party-agent signatures. No IReV match, no forwarding.",
+    pid:"Result-sheet photo fit edit, crop, or come from another unit. Verify before you share: find same polling unit for IReV compare uploaded EC8A image number by number; run arithmetic checks here; look for presiding officer signature/stamp and party-agent signatures. No IReV match, no forwarding." },
+  { keys:["hacked","server hack","inec server","portal hacked","results being changed","changing results"],
+    verdict:"Unverified",
+    titleEn:"“INEC server hacked” claim",
+    titlePid:"“INEC server hack” claim",
+    en:"Hacking claims are easy to make and hard to prove from a screenshot. What you can verify: the EC8A image for your unit on IReV versus the sheet posted at the unit and party-agent copies. If they differ, preserve both with time/place and report to INEC and observers. Do not spread a hack claim without that source-level evidence.",
+    pid:"Hacking claims easy to make, hard to prove from screenshot. Wetin you fit verify: EC8A image for your unit for IReV versus sheet wey dem post for unit and party-agent copies. If dem different, preserve both with time/place report to INEC and observers. No spread hack claim without source-level evidence." },
+  { keys:["money for vote","buying votes","vote buying","offered money","pay for vote","₦","naira for"],
+    verdict:"Misleading",
+    titleEn:"Vote-buying — what to do",
+    titlePid:"Vote-buying — wetin to do",
+    en:"Vote-buying is an offence and your ballot is secret — nobody can verify how you voted. Do not confront buyers or crowds. Decline calmly or walk away, note time and place from a safe distance, and report to INEC officials, accredited observers, or security agencies. Document, never confront.",
+    pid:"Vote-buying na offence and your ballot na secret — nobody fit verify how you vote. No confront buyers or crowd. Decline calm or waka comot, note time and place from safe distance, report to INEC officials, accredited observers, or security agencies. Document am, no confront." },
+  { keys:["irev declare","irev winner","portal shows winner","irev result is final"],
+    verdict:"False",
+    titleEn:"“IReV has declared the winner”",
+    titlePid:"“IReV don declare winner”",
+    en:"IReV is a viewing portal for polling-unit EC8A images. It does not collate, total, or declare. Official totals come from manual collation (EC8A → EC8B ward → EC8C LGA → EC8D state → declaration), and only INEC declares. Totals added up by websites or influencers are unofficial, however confident they sound.",
+    pid:"IReV na viewing portal for polling-unit EC8A images. E no dey collate, total, or declare. Official totals come from manual collation (EC8A → EC8B ward → EC8C LGA → EC8D state → declaration), and na only INEC fit declare. Totals wey websites or influencers add na unofficial, however confident dem sound." }
+];
+var EXAMPLES = [
+  "BREAKING: INEC has declared the winner! Full results from all states are out, share before they delete it!",
+  "You don't need a PVC this year — just come with any ID card and BVAS will accredit you.",
+  "INEC server has been hacked, results on IReV are being changed tonight. Nobody should trust the portal."
+];
+document.querySelectorAll("[data-example]").forEach(function(b){
+  b.addEventListener("click", function(){
+    document.getElementById("claim-text").value = EXAMPLES[Number(b.dataset.example)];
+    runClaimCheck();
+  });
+});
+document.getElementById("check-claim").addEventListener("click", runClaimCheck);
+
+function runClaimCheck(){
+  var text = document.getElementById("claim-text").value.trim();
+  var box = document.getElementById("claim-result");
+  if (!text){
+    box.innerHTML = '<div class="claim-verdict"><p>' +
+      t("Paste a claim first — or tap one of the examples above.",
+        "Paste claim first — or tap one of examples above.") + "</p></div>";
+    return;
+  }
+  var s = text.toLowerCase();
+  var best = null, bestScore = 0;
+  CLAIMS.forEach(function(c){
+    var score = 0;
+    c.keys.forEach(function(k){ if (s.indexOf(k) !== -1) score++; });
+    if (score > bestScore){ bestScore = score; best = c; }
+  });
+  var sources = '<p class="hint">' + t("Sources to open yourself: ", "Sources wey you fit open yourself: ") +
+    INEC + " • " + IREV + " • " + VVS + "</p>";
+  var html;
+  if (best && bestScore > 0){
+    var pillClass = best.verdict === "False" ? "flag" : "warn";
+    var verdictLabel = lang === "pid"
+      ? (best.verdict === "False" ? "False — no be true" : best.verdict === "Misleading" ? "Misleading — e dey deceive" : "Unverified — never confirm")
+      : best.verdict;
+    html = '<div class="claim-verdict">' +
+      "<h3>" + esc(t(best.titleEn, best.titlePid)) + ' <span class="pill ' + pillClass + '">' + esc(verdictLabel) + "</span></h3>" +
+      "<p><em>“" + esc(text) + "”</em></p>" +
+      "<p>" + esc(t(best.en, best.pid)) + "</p>" + sources +
+      "<p><strong>" + t("Only INEC declares results.", "Na only INEC fit declare result.") + "</strong></p></div>";
+  } else {
+    html = '<div class="claim-verdict">' +
+      "<h3>" + t("Not verified yet", "Never verify yet") +
+      ' <span class="pill warn">' + t("Unverified", "Unverified") + "</span></h3>" +
+      "<p><em>“" + esc(text) + "”</em></p>" +
+      "<p>" + t("We have no checked source for this claim, so we will not call it true or false. Treat it as unproven — and check it yourself in four steps:",
+                "We no get checked source for this claim, so we no go call am true or false. Treat am as unproven — check am yourself for four steps:") + "</p>" +
+      '<ol class="tight">' +
+      "<li>" + t("<strong>Find the original source.</strong> Who first posted it, when, and is there a polling-unit name, time, and place? Screenshots of screenshots prove nothing.",
+                 "<strong>Find original source.</strong> Who first post am, when, polling-unit name, time, place dey? Screenshot of screenshot no prove anything.") + "</li>" +
+      "<li>" + t("<strong>Check INEC and IReV.</strong> Official announcements live at inecnigeria.org; polling-unit sheets live on IReV. Type addresses yourself — beware fake portals.",
+                 "<strong>Check INEC and IReV.</strong> Official announcements dey inecnigeria.org; polling-unit sheets dey IReV. Type address yourself — shine eye for fake portal.") + "</li>" +
+      "<li>" + t("<strong>Look for the source image.</strong> For result claims, demand the EC8A photo for a named polling unit and run the arithmetic checks here.",
+                 "<strong>Look for source image.</strong> For result claims, demand EC8A photo for named polling unit run arithmetic checks here.") + "</li>" +
+      "<li>" + t("<strong>Wait for confirmation.</strong> If INEC, accredited observers, and reputable media have not confirmed it, do not forward it. Speed is how rumours win.",
+                 "<strong>Wait for confirmation.</strong> If INEC, accredited observers, and reputable media never confirm am, no forward am. Speed na how rumour dey win.") + "</li>" +
+      "</ol>" + sources +
+      "<p><strong>" + t("Only INEC declares results.", "Na only INEC fit declare result.") + "</strong></p></div>";
+  }
+  box.innerHTML = html;
+  bump("claims"); bump("voters");
+  box.scrollIntoView({ behavior:"smooth", block:"start" });
+}
+
+/* ================= POLLING UNIT FINDER ================= */
+var STATES = ["Abia","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno","Cross River",
+  "Delta","Ebonyi","Edo","Ekiti","Enugu","FCT — Abuja","Gombe","Imo","Jigawa","Kaduna","Kano",
+  "Katsina","Kebbi","Kogi","Kwara","Lagos","Nasarawa","Niger","Ogun","Ondo","Osun","Oyo",
+  "Plateau","Rivers","Sokoto","Taraba","Yobe","Zamfara"];
+/* Sample prototype data — labelled as sample everywhere it appears. */
+var PU_DATA = {
+  "Lagos": { "Ikeja": { "Ward A — Allen (sample)": [["Community Primary School I (sample)","25/11/01/001"],["Community Primary School II (sample)","25/11/01/002"]],
+                        "Ward B — Alausa (sample)": [["Civic Centre Gate (sample)","25/11/02/001"],["Open Space, Secretariat Rd (sample)","25/11/02/002"]] },
+             "Surulere": { "Ward C — Ojuelegba (sample)": [["Town Hall Frontage (sample)","25/19/03/001"],["Primary School Yard (sample)","25/19/03/002"]],
+                           "Ward D — Aguda (sample)": [["Health Centre (sample)","25/19/04/001"],["Community Hall (sample)","25/19/04/002"]] } },
+  "Imo": { "Owerri Municipal": { "Ward 1 — Douglas (sample)": [["Civic Hall (sample)","17/16/01/001"],["Primary School Block A (sample)","17/16/01/002"]],
+                                 "Ward 2 — Ikenegbu (sample)": [["Open Space, Layout Gate (sample)","17/16/02/001"],["Secondary School Yard (sample)","17/16/02/002"]] },
+           "Orlu": { "Ward 3 — Amaifeke (sample)": [["Village Square (sample)","17/20/03/001"],["Primary School (sample)","17/20/03/002"]],
+                     "Ward 4 — Umuna (sample)": [["Town Hall (sample)","17/20/04/001"],["Health Post Frontage (sample)","17/20/04/002"]] } },
+  "FCT — Abuja": { "Abuja Municipal (AMAC)": { "Ward — Wuse (sample)": [["Primary School, Zone 3 (sample)","37/01/05/001"],["Open Space, Market Gate (sample)","37/01/05/002"]],
+                                               "Ward — Garki (sample)": [["Civic Centre (sample)","37/01/06/001"],["Secondary School Yard (sample)","37/01/06/002"]] },
+                   "Gwagwalada": { "Ward — Central (sample)": [["Township Hall (sample)","37/04/01/001"],["Primary School (sample)","37/04/01/002"]],
+                                   "Ward — Quarters (sample)": [["Open Space, Quarters (sample)","37/04/02/001"],["Health Centre (sample)","37/04/02/002"]] } },
+  "Kano": { "Kano Municipal": { "Ward — Fagge (sample)": [["Primary School Gate (sample)","20/13/04/001"],["Open Space, Market Rd (sample)","20/13/04/002"]],
+                                "Ward — Sharada (sample)": [["Civic Hall (sample)","20/13/05/001"],["Secondary School (sample)","20/13/05/002"]] },
+            "Nasarawa": { "Ward — Hotoro (sample)": [["Community School (sample)","20/24/02/001"],["Open Space, Ring Rd (sample)","20/24/02/002"]],
+                          "Ward — Tudun Wada (sample)": [["Town Hall (sample)","20/24/03/001"],["Primary School Yard (sample)","20/24/03/002"]] } },
+  "Rivers": { "Port Harcourt": { "Ward 5 — Diobu (sample)": [["Community Primary School (sample)","33/17/05/001"],["Open Space, Mile 1 (sample)","33/17/05/002"]],
+                                 "Ward 6 — Old GRA (sample)": [["Civic Centre (sample)","33/17/06/001"],["Secondary School (sample)","33/17/06/002"]] },
+              "Obio/Akpor": { "Ward — Rumuola (sample)": [["Town Hall (sample)","33/16/07/001"],["Primary School (sample)","33/16/07/002"]],
+                              "Ward — Choba (sample)": [["Village Square (sample)","33/16/08/001"],["Health Centre Frontage (sample)","33/16/08/002"]] } },
+  "Ekiti": { "Ado Ekiti": { "Ward 1 — Okeyinmi (sample)": [["Community Hall (sample)","13/01/01/001"],["Primary School (sample)","13/01/01/002"]],
+                            "Ward 2 — Basiri (sample)": [["Open Space, Basiri (sample)","13/01/02/001"],["Secondary School Yard (sample)","13/01/02/002"]] },
+             "Ikere": { "Ward — Are (sample)": [["Town Hall (sample)","13/08/03/001"],["Primary School Block B (sample)","13/08/03/002"]],
+                        "Ward — Uro (sample)": [["Village Square (sample)","13/08/04/001"],["Civic Centre (sample)","13/08/04/002"]] } },
+  "Osun": { "Osogbo": { "Ward 4 — Isale Osun (sample)": [["Community Primary School (sample)","29/26/04/001"],["Open Space, Palace Rd (sample)","29/26/04/002"]],
+                        "Ward 5 — Oke Baale (sample)": [["Town Hall (sample)","29/26/05/001"],["Secondary School (sample)","29/26/05/002"]] },
+            "Ife Central": { "Ward — Ilare (sample)": [["Primary School (sample)","29/14/06/001"],["Civic Hall (sample)","29/14/06/002"]],
+                             "Ward — Moore (sample)": [["Open Space, Moore (sample)","29/14/07/001"],["Health Centre (sample)","29/14/07/002"]] } },
+  "Anambra": { "Awka South": { "Ward — Amawbia (sample)": [["Community Hall (sample)","04/04/03/001"],["Primary School (sample)","04/04/03/002"]],
+                               "Ward — Nibo (sample)": [["Village Square (sample)","04/04/04/001"],["Secondary School Yard (sample)","04/04/04/002"]] },
+               "Onitsha North": { "Ward — Inland Town (sample)": [["Civic Centre (sample)","04/16/05/001"],["Primary School Gate (sample)","04/16/05/002"]],
+                                  "Ward — GRA (sample)": [["Open Space, GRA (sample)","04/16/06/001"],["Community School (sample)","04/16/06/002"]] } }
+};
+var selState = document.getElementById("sel-state"),
+    selLga = document.getElementById("sel-lga"),
+    selWard = document.getElementById("sel-ward"),
+    selUnit = document.getElementById("sel-unit");
+
+function fillSelect(sel, items, placeholder){
+  sel.innerHTML = '<option value="">' + esc(placeholder) + "</option>";
+  items.forEach(function(it){
+    var o = document.createElement("option");
+    o.value = it; o.textContent = it;
+    sel.appendChild(o);
+  });
+  sel.disabled = items.length === 0;
+}
+function updatePuNote(){
+  var note = document.getElementById("pu-sample-note");
+  if (!note) return;
+  note.innerHTML = '<span class="pill sample-tag">' + t("Sample data", "Sample data") + "</span> " +
+    t("Prototype sample units are loaded for Lagos, Imo, FCT, Kano, Rivers, Ekiti, Osun and Anambra. All 36 states + FCT are listed; the full official register connects in the next phase — confirm your real unit on INEC below.",
+      "Prototype sample units dey for Lagos, Imo, FCT, Kano, Rivers, Ekiti, Osun and Anambra. All 36 states + FCT dey list; full official register go connect for next phase — confirm your real unit for INEC below.");
+}
+fillSelect(selState, STATES, "— Select state —");
+fillSelect(selLga, [], "— Select LGA —");
+fillSelect(selWard, [], "— Select ward —");
+fillSelect(selUnit, [], "— Select polling unit —");
+updatePuNote();
+
+selState.addEventListener("change", function(){
+  document.getElementById("pu-result").innerHTML = "";
+  var data = PU_DATA[selState.value];
+  fillSelect(selLga, data ? Object.keys(data) : [], data ? "— Select LGA —" : "— Sample data not loaded for this state yet —");
+  fillSelect(selWard, [], "— Select ward —");
+  fillSelect(selUnit, [], "— Select polling unit —");
+  if (selState.value && !data){
+    document.getElementById("pu-result").innerHTML =
+      '<div class="pu-result"><h3>' + esc(selState.value) + "</h3><p>" +
+      t("Sample units for this state are not loaded in the prototype yet. Your official polling unit is confirmed free on INEC’s portal — use the registration guidance below.",
+        "Sample units for this state never load for prototype yet. Your official polling unit na INEC portal go confirm am free — use registration guidance below.") +
+      "</p></div>";
+  }
+});
+selLga.addEventListener("change", function(){
+  document.getElementById("pu-result").innerHTML = "";
+  var data = PU_DATA[selState.value] && PU_DATA[selState.value][selLga.value];
+  fillSelect(selWard, data ? Object.keys(data) : [], "— Select ward —");
+  fillSelect(selUnit, [], "— Select polling unit —");
+});
+selWard.addEventListener("change", function(){
+  document.getElementById("pu-result").innerHTML = "";
+  var units = PU_DATA[selState.value][selLga.value][selWard.value] || [];
+  selUnit.innerHTML = '<option value="">— Select polling unit —</option>';
+  units.forEach(function(u, i){
+    var o = document.createElement("option");
+    o.value = i; o.textContent = u[0] + " — " + u[1];
+    selUnit.appendChild(o);
+  });
+  selUnit.disabled = units.length === 0;
+});
+selUnit.addEventListener("change", function(){
+  if (selUnit.value === "") return;
+  var unit = PU_DATA[selState.value][selLga.value][selWard.value][Number(selUnit.value)];
+  var html = '<div class="pu-result">' +
+    '<span class="pill sample-tag">' + t("Sample prototype data — confirm on INEC", "Sample prototype data — confirm for INEC") + "</span>" +
+    "<h3 style='margin-top:.5rem'>" + esc(unit[0]) + "</h3>" +
+    '<dl class="kv">' +
+    "<dt>" + t("Unit code","Unit code") + "</dt><dd>" + esc(unit[1]) + "</dd>" +
+    "<dt>" + t("Ward","Ward") + "</dt><dd>" + esc(selWard.value) + "</dd>" +
+    "<dt>LGA</dt><dd>" + esc(selLga.value) + "</dd>" +
+    "<dt>" + t("State","State") + "</dt><dd>" + esc(selState.value) + "</dd>" +
+    "<dt>" + t("Polls","Polls") + "</dt><dd>8:30am – 2:30pm</dd></dl>" +
+    "<h4>" + t("What to bring / do", "Wetin to bring / do") + '</h4><ul class="checklist">' +
+    "<li>" + t("Your PVC — no PVC, no voting. BVAS checks your fingerprint or face.", "Your PVC — no PVC, no voting. BVAS go check your fingerprint or face.") + "</li>" +
+    "<li>" + t("Arrive early; if you are in the queue at 2:30pm you are entitled to vote.", "Come early; if you dey queue by 2:30pm you get right to vote.") + "</li>" +
+    "<li>" + t("Vote only at the unit where you registered — not any unit in the ward.", "Vote only for unit where you register — no be any unit for ward.") + "</li>" +
+    "<li>" + t("Stay peaceful, keep your phone charged, and photograph the posted result sheet after counting if it is safe.", "Stay peaceful, keep phone charged, photograph posted result sheet after counting if e safe.") + "</li>" +
+    "</ul>" +
+    "<p>" + t("This is sample data for the prototype. Confirm your real unit and registration on INEC before election day:",
+             "Na sample data for prototype be this. Confirm your real unit and registration for INEC before election day:") + "</p>" +
+    '<div class="btn-row"><a class="btn small" href="https://cvr.inecnigeria.org/vvs" target="_blank" rel="noopener">' +
+    t("Check on INEC (official)", "Check for INEC (official)") + "</a></div></div>";
+  document.getElementById("pu-result").innerHTML = html;
+  bump("voters");
+});
+
+/* ================= ELECTION DAY SCENARIOS ================= */
+var SCENARIOS = [
+  { titleEn:"BVAS accreditation fails", titlePid:"BVAS accreditation fail",
+    nowEn:["Ask the official to try facial recognition if your fingerprint fails; clean, dry fingers help.",
+           "If the device itself fails, the presiding officer must call the ward technical team (RATECH) for repair or replacement. Wait peacefully nearby.",
+           "Note the time it failed and whether a replacement arrived."],
+    nowPid:["Tell official make e try facial recognition if fingerprint fail; clean, dry finger dey help.",
+            "If device itself fail, presiding officer suppose call ward technical team (RATECH) for repair or replacement. Wait peacefully nearby.",
+            "Note time wey e fail and whether replacement come."],
+    notEn:["Do not accept manual accreditation — votes without BVAS put the unit’s result at risk of cancellation.",
+           "Do not shout at or touch officials or the device."],
+    notPid:["No accept manual accreditation — votes without BVAS put unit result for risk of cancellation.",
+            "No shout for official or touch device."],
+    contactEn:"Presiding officer → ward technical team (RATECH) / supervisory presiding officer → INEC LGA office. Report with time and unit code.",
+    contactPid:"Presiding officer → ward technical team (RATECH) / supervisory presiding officer → INEC LGA office. Report with time and unit code." },
+  { titleEn:"My name is not on the register", titlePid:"My name no dey register",
+    nowEn:["Confirm you are at the exact unit on your PVC — you can only vote where you registered.",
+           "Ask the official to check the register again under spelling variations of your name.",
+           "If truly absent, ask for the reason in front of witnesses and note the officer’s name/badge and time."],
+    nowPid:["Confirm say na exact unit for your PVC you dey — you fit only vote where you register.",
+            "Tell official make e check register again with different spelling of your name.",
+            "If e truly no dey, ask reason for front of witnesses, note officer name/badge and time."],
+    notEn:["Do not try to vote at another unit or with someone else’s PVC — that is an offence.",
+           "Do not fight or block voting for others."],
+    notPid:["No try vote for another unit or with another person PVC — na offence.",
+            "No fight or block voting for others."],
+    contactEn:"Presiding officer, then INEC LGA office with your PVC. Accredited observers can also record the incident.",
+    contactPid:"Presiding officer, then INEC LGA office with your PVC. Accredited observers fit also record incident." },
+  { titleEn:"Materials arrived late", titlePid:"Materials come late",
+    nowEn:["Stay in an orderly queue and keep your PVC ready; late opening does not cancel your right to vote.",
+           "Note the actual opening time and when accreditation started.",
+           "If you are in the queue at the 2:30pm cutoff, you are entitled to vote."],
+    nowPid:["Stay for orderly queue, keep PVC ready; late opening no cancel your right to vote.",
+            "Note actual opening time and when accreditation start.",
+            "If you dey queue by 2:30pm cutoff, you get right to vote."],
+    notEn:["Do not leave and assume voting is cancelled unless INEC announces it.",
+           "Do not spread “election cancelled here” messages without INEC confirmation."],
+    notPid:["No comot assume say voting cancel unless INEC announce am.",
+            "No spread “election cancel here” message without INEC confirmation."],
+    contactEn:"Presiding officer / supervisory presiding officer for updates; report long delays to INEC and observers with unit code and times.",
+    contactPid:"Presiding officer / supervisory presiding officer for updates; report long delay to INEC and observers with unit code and times." },
+  { titleEn:"Intimidation or violence nearby", titlePid:"Intimidation or violence nearby",
+    nowEn:["Move to safety first. Your life is worth more than any ballot.",
+           "From a safe distance, note time, place, and what happened. Photos/video only if completely safe.",
+           "Alert security personnel and accredited observers; report through INEC channels."],
+    nowPid:["Move go safety first. Your life worth pass any ballot.",
+            "From safe distance, note time, place, wetin happen. Photo/video only if e completely safe.",
+            "Alert security personnel and accredited observers; report through INEC channels."],
+    notEn:["Never confront thugs, party agents, or crowds. Document, never confront.",
+           "Do not share unverified casualty or attack claims — they spread panic."],
+    notPid:["No confront thugs, party agents, or crowd. Document am, no confront.",
+            "No share unverified casualty or attack claims — dem dey spread panic."],
+    contactEn:"Security personnel on site, accredited observer groups, and INEC. In an emergency, call the national emergency line 112.",
+    contactPid:"Security personnel for site, accredited observer groups, and INEC. For emergency, call national emergency line 112." },
+  { titleEn:"The result sheet numbers look wrong", titlePid:"Result sheet numbers look wrong",
+    nowEn:["Photograph the posted EC8A sheet clearly if it is safe — full sheet, unit name/code visible.",
+           "Run the figures through the sheet checker here and note exactly which check flags.",
+           "Later, compare with the same unit’s image on IReV. Keep both with time and place."],
+    nowPid:["Photograph posted EC8A sheet clear if e safe — full sheet, unit name/code show.",
+            "Run numbers through sheet checker here note exactly which check flag.",
+            "Later, compare with same unit image for IReV. Keep both with time and place."],
+    notEn:["Do not announce a winner or “correct” totals publicly — only INEC declares.",
+           "Do not accuse individuals of fraud from arithmetic alone; a flag is a question."],
+    notPid:["No announce winner or “correct” totals for public — na only INEC fit declare.",
+            "No accuse person of fraud from arithmetic alone; flag na question."],
+    contactEn:"INEC and accredited observers with the photos; party agents present also receive signed copies — their copies are evidence too.",
+    contactPid:"INEC and accredited observers with photos; party agents present also receive signed copies — their copies na evidence too." },
+  { titleEn:"Someone offers money for my vote", titlePid:"Person offer money for my vote",
+    nowEn:["Decline calmly or walk away. Your ballot is secret — nobody can verify how you voted.",
+           "Note time, place, and description from a safe distance.",
+           "Report to INEC officials, accredited observers, or security."],
+    nowPid:["Decline calm or waka comot. Your ballot na secret — nobody fit verify how you vote.",
+            "Note time, place, description from safe distance.",
+            "Report to INEC officials, accredited observers, or security."],
+    notEn:["Do not take money and “vote your conscience” as a strategy — accepting inducement is an offence and funds the market.",
+           "Do not confront or film buyers up close."],
+    notPid:["No take money “vote your conscience” as strategy — to accept inducement na offence and e dey fund market.",
+            "No confront or film buyers for close range."],
+    contactEn:"INEC officials, accredited observers, security agencies (including EFCC/ICPC vote-buying desks where deployed).",
+    contactPid:"INEC officials, accredited observers, security agencies (including EFCC/ICPC vote-buying desks where dem deploy)." },
+  { titleEn:"Voting time is ending and I’m still in the queue", titlePid:"Voting time dey end and I still dey queue",
+    nowEn:["Stay in line. If you are in the queue at 2:30pm, you are entitled to be accredited and vote.",
+           "An official or security officer should stand behind the last person in the queue at cutoff — make sure the line is orderly and visible.",
+           "Keep your PVC ready to speed accreditation."],
+    nowPid:["Stay for line. If you dey queue by 2:30pm, you get right to accredit and vote.",
+            "Official or security officer suppose stand behind last person for queue by cutoff — make line orderly and visible.",
+            "Keep PVC ready to speed accreditation."],
+    notEn:["Do not leave because someone says “time don finish” while you were already queued.",
+           "Do not push, jump the queue, or bring latecomers into the line after cutoff."],
+    notPid:["No comot because person talk “time don finish” while you don already queue.",
+            "No push, jump queue, or bring latecomers enter line after cutoff."],
+    contactEn:"Presiding officer if queued voters are turned away; note time and report to INEC/observers.",
+    contactPid:"Presiding officer if dem turn queued voters away; note time report to INEC/observers." }
+];
+function renderScenarios(){
+  var wrap = document.getElementById("scenarios");
+  if (!wrap) return;
+  var openIdx = -1;
+  wrap.querySelectorAll("details").forEach(function(d, i){ if (d.open) openIdx = i; });
+  wrap.innerHTML = "";
+  SCENARIOS.forEach(function(sc, i){
+    var d = document.createElement("details");
+    d.className = "scenario";
+    if (i === openIdx) d.open = true;
+    var now = lang === "pid" ? sc.nowPid : sc.nowEn;
+    var not = lang === "pid" ? sc.notPid : sc.notEn;
+    d.innerHTML =
+      "<summary>" + esc(lang === "pid" ? sc.titlePid : sc.titleEn) + "</summary>" +
+      '<div class="scenario-body">' +
+      "<h4>" + t("What to do now", "Wetin to do now") + '</h4><ol class="tight">' +
+        now.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>" +
+      "<h4>" + t("What not to do", "Wetin no to do") + '</h4><ul class="tight">' +
+        not.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
+      "<h4>" + t("Who to contact", "Who to contact") + "</h4><p>" +
+        esc(lang === "pid" ? sc.contactPid : sc.contactEn) + "</p>" +
+      "<h4>" + t("Document safely", "Document am safely") + "</h4><p>" +
+        t("Note unit code, time, and place. Photo/video only from a safe distance. Document, never confront.",
+          "Note unit code, time, place. Photo/video only from safe distance. Document am, no confront.") + "</p>" +
+      "</div>";
+    wrap.appendChild(d);
+  });
+}
+renderScenarios();
+renderQuickReplies();
+})();
+</script>
+</body>
+</html>

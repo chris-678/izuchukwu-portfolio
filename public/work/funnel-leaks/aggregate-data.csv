@@ -1,0 +1,23 @@
+funnel,stage,value,rate,source,as_of,note
+acquisition,Emails sent,996,,Broadcast send outcome,2026-12-22,Batches 100/300/596
+acquisition,Delivered,953,95.7% of sent,Deliverability reconciliation,2026-12-22,"33 blocked, 10 bad"
+acquisition,Sessions Dec 21,33,,Analytics Pro sessions,2026-12-22 UTC,Baseline
+acquisition,Sessions Dec 22,167,5.0x Dec 21,Analytics Pro sessions,2026-12-22 UTC,Site totals; UTM empty on all - not email-attributed
+acquisition,Unique visitors Dec 22,76,,Analytics Pro sessions,2026-12-22 UTC,
+acquisition,Resume Builder views Dec 22,24,14% of sessions,Analytics Pro events,2026-12-22 UTC,
+acquisition,Guest tool tries Dec 22,0,0% of views,Resume translations user_id=0,2026-12-22,
+acquisition,New sign-ups Dec 19-22,0,,Users table,2026-12-22,
+learning,Accounts,1039,,Users table,2026-12-23,
+learning,Enrolled students,320,843 enrolments,Enrollments distinct user_id,2026-12-23,
+learning,Excel enrolled,316,,Enrollments course 10714,2026-12-23,
+learning,Excel never started,137,43.4%,Progress 0 lessons,2026-12-23,
+learning,Excel completed,29,9.2%,Enrollments completed,2026-12-23,
+learning,Power BI enrolled,233,"191 never started (82%), 16 completed (6.9%)",Enrollments course 10824,2026-12-23,
+learning,MySQL enrolled,233,"203 never started (87%), 11 completed (4.7%)",Enrollments course 10901,2026-12-23,
+segments,Never started any lesson,136,42.5% of 320,Segment query,2026-12-23,136+149+35=320
+segments,Started not completed,149,46.6%,Segment query,2026-12-23,162 of 184 enrolled starters dormant 180+ days
+segments,Completers,35,10.9%,Segment query,2026-12-23,66 certificates
+segments,Paused enrolments,702,289 students,Enrollments paused,2026-12-23,Overlaps segments; non-additive
+revenue,Real sales to date,0,USD,Business record,2026-12-22,Pre-revenue; legacy orders not paid revenue
+estimate,5% of 136 never-starters at US$13.99,95,USD approx,136*5%*13.99,2026-12-23,Scenario not forecast
+estimate,5% of 136 never-starters at US$49 bundle,333,USD approx,136*5%*49,2026-12-23,Bundle proposed not approved
