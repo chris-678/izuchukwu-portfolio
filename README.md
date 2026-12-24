@@ -2,7 +2,7 @@
 
 Live site: https://izuchukwu.ca
 
-The portfolio of Izuchukwu Christian Ahamefuna (Chris), an AI digital marketing and app builder in Toronto, Canada. It presents seven live products with case-study pages, a UI/UX design hub, a skills and tools showcase, a proof layer, and a data analytics case study. Every product linked from the site is live, so the work can be opened and tried directly.
+The portfolio of Izuchukwu Christian Ogbuju (Chris), an AI digital marketing and app builder in Toronto, Canada. It presents seven live products with case-study pages, a UI/UX design hub, a skills and tools showcase, a proof layer, and a data analytics case study. Every product linked from the site is live, so the work can be opened and tried directly.
 
 ## What is inside
 

@@ -18,6 +18,7 @@ a:hover{text-decoration:underline}
 header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--ink) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .nav{display:flex;align-items:center;gap:18px;padding:14px 0}
 .brand{display:flex;align-items:center;gap:12px;color:var(--text);font-weight:700}
+.brand-photo{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:center 20%;border:2px solid var(--gold);flex:none;background:var(--card)}
 .brand:hover{text-decoration:none}
 .mark{width:40px;height:40px;border:1.5px solid var(--gold);border-radius:50%;display:grid;place-items:center;font-family:Fraunces,serif;color:var(--gold2);font-size:17px}
 .nav nav{margin-left:auto;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
@@ -85,7 +86,7 @@ footer nav{margin-left:auto;display:flex;gap:18px}
 .reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 .crumbs{color:var(--muted);font-size:14px;margin-bottom:14px}
-@media(max-width:640px){.nav{flex-wrap:wrap;padding:12px 0}.brand{font-size:15px}.mark{flex:none;width:36px;height:36px}.nav nav{margin-left:0;gap:14px}.hero{padding:56px 0 48px}section{padding:52px 0}}
+@media(max-width:640px){.nav{flex-wrap:wrap;padding:12px 0}.brand{font-size:15px}.mark{flex:none;width:36px;height:36px}.brand-photo{width:38px;height:38px}.nav nav{margin-left:0;gap:14px}.hero{padding:56px 0 48px}section{padding:52px 0}}
 .result{border-left:3px solid var(--gold);padding:6px 0 6px 18px;font-size:18px}
 .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .swatch{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
@@ -117,9 +118,9 @@ footer nav{margin-left:auto;display:flex;gap:18px}
 .skillcard .cat-note{color:var(--muted);font-size:14px;margin-bottom:16px}
 .skillrow{border-top:1px solid var(--line);padding:12px 0}
 .skillrow:first-of-type{border-top:none}
-.skillrow b{color:var(--text);font-size:16px}
+.skillrow b{color:var(--text);font-size:16px;margin-right:2px}
 .skillrow p{color:var(--sub);font-size:14.5px;margin-top:3px}
-.depth{display:inline-block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:2px}
+.depth{display:inline-block;white-space:nowrap;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;border-radius:999px;padding:3px 10px;margin-left:10px;vertical-align:2px}
 .depth.proven{background:var(--gold);color:#0C1420}
 .depth.working{border:1px solid var(--gold);color:var(--gold2)}
 .toolgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
@@ -174,13 +175,13 @@ function head(title, desc, url, img) {
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,650;1,9..144,550&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css"></head><body>`;
+<link rel="stylesheet" href="/styles.css?v=20261223e"></head><body>`;
 }
-const HEADER = `<header><div class="wrap nav"><a class="brand" href="/"><span class="mark">IA</span> Izuchukwu Christian Ahamefuna</a>
+const HEADER = `<header><div class="wrap nav"><a class="brand" href="/"><img class="brand-photo" src="/img/chris-header.jpg?v=20261223e" alt="Izuchukwu Christian Ogbuju" width="42" height="42"> Izuchukwu Christian Ogbuju</a>
 <nav><a href="/#work">Work</a><a href="/design/">UI/UX Design</a><a href="/skills/">Skills &amp; Tools</a><a href="/verify/">Verify</a><a href="/#services">Services</a><a href="/#process">Process</a><a href="/#about">About</a><a href="/#contact">Contact</a><button class="toggle" id="themeToggle" aria-label="Toggle colour theme">Theme</button></nav></div></header>`;
-const FOOTER = `<footer><div class="wrap"><span>© 2026 Izuchukwu Christian Ahamefuna · Toronto, Canada</span>
+const FOOTER = `<footer><div class="wrap"><span>© 2026 Izuchukwu Christian Ogbuju · Toronto, Canada · <a href="https://skillzversity.com" rel="noopener">Powered by Skillzversity</a></span>
 <nav><a href="https://www.facebook.com/IzuchukwuChristianAhamefuna" rel="noopener">Facebook</a><a href="/verify/">How to verify this work</a><a href="https://skillzversity.com" rel="noopener">Skillzversity</a><a href="mailto:christian@skillzversity.com">Email</a></nav></div></footer>
-<script src="/site.js"></script></body></html>`;
+<script src="/site.js?v=20261223e"></script></body></html>`;
 
 const cases = [
  {
@@ -380,8 +381,8 @@ function proofBlock(c){
 }
 function verifyPage(){
  const rows = cases.map(c=>{ const p=proofs[c.slug]; return `<div class="verifyrow"><div><b><a href="/work/${c.slug}/#proof" style="color:var(--text)">${c.title.split('\u2014')[0].trim()}</a></b><p><a href="${c.live}" ${c.live.startsWith('http')?'rel="noopener" target="_blank"':''}>${c.live.replace('https://','')}</a></p></div><p>${p.check}</p><span class="strength ${p.strength}">${p.strengthLabel}</span></div>`; }).join('\n');
- return head('How to verify this work \u2014 Izuchukwu Christian Ahamefuna',
- 'Anyone can screenshot a website and claim it. Here is how an employer can verify that Izuchukwu Christian Ahamefuna built the seven live products on this portfolio \u2014 public checks, interview proof, and honest gaps.',
+ return head('How to verify this work \u2014 Izuchukwu Christian Ogbuju',
+ 'Anyone can screenshot a website and claim it. Here is how an employer can verify that Izuchukwu Christian Ogbuju built the seven live products on this portfolio \u2014 public checks, interview proof, and honest gaps.',
  '/verify/', '/img/og.png') + HEADER + `
 <main><section style="padding-top:56px"><div class="wrap">
 <p class="crumbs"><a href="/">Home</a> \u00b7 Verify</p>
@@ -431,7 +432,7 @@ function toolsGrid(){
  return `<div class="toolgrid">${tools.map(t=>`<div class="toolcard reveal" id="tool-${t[1]}"><b>${t[0]}</b><p>${t[2]}</p><p class="proof">Proven on: <a href="${t[4]}">${t[3]}</a></p></div>`).join('\n')}</div>`;
 }
 function skillsPage(){
- return head('Skills & Tools — Izuchukwu Christian Ahamefuna',
+ return head('Skills & Tools — Izuchukwu Christian Ogbuju',
  'Evidence-based skills and tools: AI digital marketing, app development, UI/UX design, analytics and AI workflows — each labelled production-proven or working knowledge, each tied to a live product.',
  '/skills/', '/img/og.png') + HEADER + `
 <main><section style="padding-top:56px"><div class="wrap">
@@ -461,14 +462,14 @@ function kitCard(k){
  <div class="links"><a href="/design/${k.slug}/">Open the kit →</a><a href="${k.pdf}" download>Download PDF</a>${c?`<a href="/work/${c.slug}/">Case study</a>`:''}</div></div></article>`;
 }
 
-const home = head('Izuchukwu Christian Ahamefuna — AI products & growth systems that ship',
- 'Portfolio of Izuchukwu Christian Ahamefuna (Chris): AI digital marketing and app builder in Toronto. Live case studies — church platform, school app, custom LMS, nonprofit rebuild, civic tech.',
+const home = head('Izuchukwu Christian Ogbuju — AI products & growth systems that ship',
+ 'Portfolio of Izuchukwu Christian Ogbuju (Chris): AI digital marketing and app builder in Toronto. Live case studies — church platform, school app, custom LMS, nonprofit rebuild, civic tech.',
  '/', '/img/og.png') + HEADER + `
 <main>
 <section class="hero"><div class="wrap">
 <p class="eyebrow">Toronto, Canada · AI marketing &amp; app builder</p>
 <h1>I build AI-powered products and growth systems that <em>ship.</em></h1>
-<p class="lede">I\u2019m Izuchukwu Christian Ahamefuna — Chris. I lead Skillzversity and build complete products for churches, schools, nonprofits and my own company: the strategy, the design, the build, and the verification. Everything below is live. Click it. Try it. That\u2019s the portfolio.</p>
+<p class="lede">I\u2019m Izuchukwu Christian Ogbuju — Chris. I lead Skillzversity and build complete products for churches, schools, nonprofits and my own company: the strategy, the design, the build, and the verification. Everything below is live. Click it. Try it. That\u2019s the portfolio.</p>
 <div class="hero-cta"><a class="btn" href="#work">See the work</a><a class="btn ghost" href="/verify/">How to verify I built it</a><a class="btn ghost" href="#contact">Start a project</a></div>
 <div class="stats">
 <div class="stat"><b>7</b><span>live products below</span></div>
@@ -518,7 +519,7 @@ const home = head('Izuchukwu Christian Ahamefuna — AI products & growth system
 <section id="about" style="border-top:1px solid var(--line)"><div class="wrap">
 <div class="sec-head"><span class="no">06</span><h2>About Chris</h2></div>
 <div class="about">
-<img src="/img/chris.jpg" alt="Izuchukwu Christian Ahamefuna">
+<img src="/img/chris.jpg?v=20261223e" alt="Izuchukwu Christian Ogbuju">
 <div>
 <p style="color:var(--sub);max-width:64ch">I\u2019m a computer scientist (BSc, National Open University of Nigeria) and AI digital marketer based in Toronto. I moved from Nigeria to Canada in 2023 and built Skillzversity — an online learning company that sells careers, not courses — while shipping products for churches, schools and nonprofits. My rule is simple: proof before promises. Every project on this page can be opened, clicked and tested right now.</p>
 <dl class="kv" style="margin-top:22px">
@@ -549,7 +550,7 @@ function casePage(c, i){
  const videoBlock = c.video ? `<div style="margin-top:36px"><h3 class="serif" style="font-size:26px;margin-bottom:14px">Watch: how it works (4:09)</h3>
  <div class="frame"><video controls preload="none" poster="/img/watchman-video-poster.png"><source src="/media/watchmans-diary-explainer.mp4" type="video/mp4"></video></div>
  <p class="note" style="margin-top:10px">Training video for workers and pastors, recorded on the real app with fictional demo people only — no real member data.</p></div>` : '';
- return head(`${c.title} — Case study | Izuchukwu Christian Ahamefuna`, c.short, `/work/${c.slug}/`, c.img) + HEADER + `
+ return head(`${c.title} — Case study | Izuchukwu Christian Ogbuju`, c.short, `/work/${c.slug}/`, c.img) + HEADER + `
 <main><section style="padding-top:56px"><div class="wrap">
 <p class="crumbs"><a href="/">Home</a> · <a href="/#work">Work</a> · ${c.title.split('—')[0].trim()}</p>
 <p class="eyebrow">${c.tag}</p>
@@ -572,7 +573,7 @@ ${proofBlock(c)}
 }
 
 function designHub(){
- return head('UI/UX Design Kits — Izuchukwu Christian Ahamefuna',
+ return head('UI/UX Design Kits — Izuchukwu Christian Ogbuju',
  'The design systems behind seven shipped products: palettes, typography, screens, before/afters and decisions — each kit downloadable as a PDF.',
  '/design/', '/img/og.png') + HEADER + `
 <main><section style="padding-top:56px"><div class="wrap">
@@ -591,7 +592,7 @@ function kitPage(k, i){
  const screens = k.screens.map(s=>{ const mob = /mobile|390|phone/i.test(s[0]+s[1]); return `<figure class="shotfig reveal"><div class="frame${mob?' phone':''}"><img src="/img/design/${k.slug}/${s[0]}" alt="${s[2]}" loading="lazy"></div><figcaption>${s[1]}</figcaption></figure>`; }).join('\n');
  const dirs = k.directions && k.directions.length ? `<h3 class="serif" style="font-size:26px;margin:44px 0 8px">Directions presented for the verdict</h3><p style="color:var(--sub);margin-bottom:18px">Three complete directions were rendered for the client to judge. One shipped; the others remain concepts, labelled as such.</p><div class="shots">${k.directions.map(d=>`<figure class="shotfig reveal"><div class="frame phone"><img src="/img/design/${k.slug}/${d[0]}" alt="${d[1]}" loading="lazy"></div><figcaption>${d[1]}</figcaption></figure>`).join('')}</div>` : '';
  const ba = k.beforeAfter && k.beforeAfter.length ? `<h3 class="serif" style="font-size:26px;margin:44px 0 14px">Before → after</h3><div class="ba"><figure><div class="frame"><img src="/img/design/${k.slug}/${k.beforeAfter[0]}" alt="${k.name} before" loading="lazy"></div><figcaption><b>Before.</b></figcaption></figure><figure><div class="frame"><img src="/img/design/${k.slug}/${k.beforeAfter[1]}" alt="${k.name} after" loading="lazy"></div><figcaption><b>After.</b></figcaption></figure></div><p style="color:var(--sub);margin-top:14px">${k.beforeAfter[2]}</p>` : '';
- return head(`${k.name} — UI/UX Kit | Izuchukwu Christian Ahamefuna`, k.intro, `/design/${k.slug}/`, `/img/design/${k.slug}/${k.screens[0][0]}`) + HEADER + `
+ return head(`${k.name} — UI/UX Kit | Izuchukwu Christian Ogbuju`, k.intro, `/design/${k.slug}/`, `/img/design/${k.slug}/${k.screens[0][0]}`) + HEADER + `
 <main><section style="padding-top:56px"><div class="wrap">
 <p class="crumbs"><a href="/">Home</a> · <a href="/design/">UI/UX Design</a> · ${k.name}</p>
 <p class="eyebrow">${k.tag} · ${k.system}</p>
@@ -635,5 +636,5 @@ const urls = ['/', '/design/', '/skills/', '/verify/', ...cases.map(c=>`/work/${
 fs.writeFileSync(path.join(PUB,'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u=>`<url><loc>${SITE}${u}</loc></url>`).join('')}</urlset>`);
 fs.writeFileSync(path.join(PUB,'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 fs.writeFileSync(path.join(PUB,'favicon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0C1420"/><circle cx="32" cy="32" r="24" fill="none" stroke="#C9A227" stroke-width="2.5"/><text x="32" y="41" font-family="Georgia,serif" font-size="22" fill="#D9A441" text-anchor="middle">IA</text></svg>`);
-fs.writeFileSync(path.join(PUB,'404.html'), head('Page not found — Izuchukwu Christian Ahamefuna','The page you requested does not exist.','/404.html')+HEADER+`<main><section><div class="wrap"><h1 style="font-size:44px;margin-bottom:14px">That page isn\u2019t here.</h1><p class="lede">The work is, though. <a href="/#work">See the live case studies →</a></p></div></section></main>`+FOOTER);
+fs.writeFileSync(path.join(PUB,'404.html'), head('Page not found — Izuchukwu Christian Ogbuju','The page you requested does not exist.','/404.html')+HEADER+`<main><section><div class="wrap"><h1 style="font-size:44px;margin-bottom:14px">That page isn\u2019t here.</h1><p class="lede">The work is, though. <a href="/#work">See the live case studies →</a></p></div></section></main>`+FOOTER);
 console.log('built', urls.length, 'pages');

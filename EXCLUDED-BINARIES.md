@@ -13,7 +13,8 @@ Binary media is not stored in this repository. The live site at https://izuchukw
 | public/design/voter/voter-assistant-ui-ux-kit.pdf | 3098296 |
 | public/design/watchman/watchman-ui-ux-kit.pdf | 7443422 |
 | public/favicon.ico | 5991 |
-| public/img/chris.jpg | 2623 |
+| public/img/chris-header.jpg | 53133 |
+| public/img/chris.jpg | 128868 |
 | public/img/design/elajuase/elajuase-artwork-desktop.jpg | 195096 |
 | public/img/design/elajuase/elajuase-artwork-mobile.jpg | 66175 |
 | public/img/design/elajuase/elajuase-before-recovered-home-desktop.jpg | 97069 |
